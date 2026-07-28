@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  --hh-bg: #0f1a14;
+  --hh-bg-elev: #1a2a20;
+  --hh-grass: #3d8b5a;
+  --hh-grass-bright: #5cbc7a;
+  --hh-warm: #e8c47a;
+  --hh-text: #f2f5f1;
+  --hh-muted: #9aab9e;
+  --hh-danger: #e85d4c;
+  --hh-line: rgba(242, 245, 241, 0.12);
+  --background: var(--hh-bg);
+  --foreground: var(--hh-text);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-hh-bg: var(--hh-bg);
+  --color-hh-elev: var(--hh-bg-elev);
+  --color-hh-grass: var(--hh-grass);
+  --color-hh-grass-bright: var(--hh-grass-bright);
+  --color-hh-warm: var(--hh-warm);
+  --color-hh-text: var(--hh-text);
+  --color-hh-muted: var(--hh-muted);
+  --color-hh-danger: var(--hh-danger);
+  --color-hh-line: var(--hh-line);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+body {
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(61, 139, 90, 0.22), transparent 55%),
+    linear-gradient(180deg, #132218 0%, var(--hh-bg) 45%, #0c140f 100%);
+  color: var(--hh-text);
+  font-family: var(--font-body), system-ui, sans-serif;
+  min-height: 100dvh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes hh-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hh-animate-in {
+  animation: hh-fade-up 0.45s ease-out both;
+}
