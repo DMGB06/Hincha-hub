@@ -1,0 +1,74 @@
+[
+  {
+    "id": "eo01",
+    "prompt": "¿Quién tiene más Mundiales como jugador?",
+    "optionA": "Pelé",
+    "optionB": "Maradona",
+    "correct": "A",
+    "factNote": "Pelé ganó 3 Mundiales con Brasil."
+  },
+  {
+    "id": "eo02",
+    "prompt": "¿Qué selección ganó el Mundial 2018?",
+    "optionA": "Croacia",
+    "optionB": "Francia",
+    "correct": "B"
+  },
+  {
+    "id": "eo03",
+    "prompt": "¿Dónde nació Lionel Messi?",
+    "optionA": "Rosario",
+    "optionB": "Buenos Aires",
+    "correct": "A"
+  },
+  {
+    "id": "eo04",
+    "prompt": "¿Qué es más alto en un arco reglamentario?",
+    "optionA": "El ancho",
+    "optionB": "La altura",
+    "correct": "A",
+    "factNote": "El arco mide 7,32 m de ancho y 2,44 m de alto."
+  },
+  {
+    "id": "eo05",
+    "prompt": "¿Quién marcó el 'Gol del Siglo' en 1986?",
+    "optionA": "Maradona",
+    "optionB": "Kempes",
+    "correct": "A"
+  },
+  {
+    "id": "eo06",
+    "prompt": "¿Qué torneo clubes es la Champions League?",
+    "optionA": "Conmebol",
+    "optionB": "UEFA",
+    "correct": "B"
+  },
+  {
+    "id": "eo07",
+    "prompt": "¿Cuántos puntos da una victoria en liga?",
+    "optionA": "2",
+    "optionB": "3",
+    "correct": "B"
+  },
+  {
+    "id": "eo08",
+    "prompt": "¿Qué selección es 'La Roja' en Europa?",
+    "optionA": "España",
+    "optionB": "Portugal",
+    "correct": "A"
+  },
+  {
+    "id": "eo09",
+    "prompt": "¿En qué continente está el Mundial 2026 (sedes)?",
+    "optionA": "Solo Europa",
+    "optionB": "América del Norte",
+    "correct": "B"
+  },
+  {
+    "id": "eo10",
+    "prompt": "¿Qué posición suele usar guantes?",
+    "optionA": "Arquero",
+    "optionB": "Delantero",
+    "correct": "A"
+  }
+]

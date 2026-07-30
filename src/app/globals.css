@@ -1,15 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --hh-bg: #0f1a14;
-  --hh-bg-elev: #1a2a20;
-  --hh-grass: #3d8b5a;
-  --hh-grass-bright: #5cbc7a;
-  --hh-warm: #e8c47a;
-  --hh-text: #f2f5f1;
-  --hh-muted: #9aab9e;
-  --hh-danger: #e85d4c;
-  --hh-line: rgba(242, 245, 241, 0.12);
+  /* Jackbox chrome: carbón limpio + tipografía clara */
+  --hh-bg: #0c0c0e;
+  --hh-bg-elev: #1a1a1f;
+  --hh-surface: #24242b;
+  --hh-grass: #ffffff; /* CTA primario limpio */
+  --hh-grass-bright: #f0f0f2;
+  --hh-warm: #f5e6a3; /* logo / acento suave (como wordmark Jackbox) */
+  --hh-accent: #3a3a44;
+  --hh-text: #f5f5f7;
+  --hh-muted: #9b9ba3;
+  --hh-danger: #ff5c6c;
+  --hh-line: rgba(255, 255, 255, 0.1);
+  --hh-on-primary: #0c0c0e;
   --background: var(--hh-bg);
   --foreground: var(--hh-text);
 }
@@ -19,25 +23,102 @@
   --color-foreground: var(--foreground);
   --color-hh-bg: var(--hh-bg);
   --color-hh-elev: var(--hh-bg-elev);
+  --color-hh-surface: var(--hh-surface);
   --color-hh-grass: var(--hh-grass);
   --color-hh-grass-bright: var(--hh-grass-bright);
   --color-hh-warm: var(--hh-warm);
+  --color-hh-accent: var(--hh-accent);
   --color-hh-text: var(--hh-text);
   --color-hh-muted: var(--hh-muted);
   --color-hh-danger: var(--hh-danger);
   --color-hh-line: var(--hh-line);
+  --color-hh-on-primary: var(--hh-on-primary);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
 }
 
 body {
-  background:
-    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(61, 139, 90, 0.22), transparent 55%),
-    linear-gradient(180deg, #132218 0%, var(--hh-bg) 45%, #0c140f 100%);
+  background-color: var(--hh-bg);
+  background-image:
+    radial-gradient(ellipse 120% 80% at 50% 0%, rgba(255, 255, 255, 0.04), transparent 55%),
+    linear-gradient(180deg, #101014 0%, var(--hh-bg) 50%, #08080a 100%);
   color: var(--hh-text);
   font-family: var(--font-body), system-ui, sans-serif;
   min-height: 100dvh;
+}
+
+.hh-font-display {
+  font-family: var(--font-display), Impact, sans-serif;
+}
+
+.hh-font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+.hh-btn-primary {
+  display: block;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--hh-grass);
+  padding: 0.95rem 1.25rem;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--hh-on-primary);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.hh-btn-primary:hover {
+  background: var(--hh-grass-bright);
+}
+
+.hh-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.hh-btn-secondary {
+  display: block;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid var(--hh-line);
+  background: var(--hh-bg-elev);
+  padding: 0.85rem 1.25rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--hh-text);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.hh-btn-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: var(--hh-surface);
+}
+
+.hh-chip-warm {
+  display: inline-block;
+  border-radius: 999px;
+  border: 1px solid var(--hh-line);
+  background: var(--hh-surface);
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--hh-muted);
+  text-transform: none;
+}
+
+.hh-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 999px;
+  background: var(--hh-surface);
+  padding: 0.75rem 1rem;
+  color: var(--hh-text);
+  font-size: 0.875rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -53,7 +134,7 @@ body {
 @keyframes hh-fade-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -62,5 +143,5 @@ body {
 }
 
 .hh-animate-in {
-  animation: hh-fade-up 0.45s ease-out both;
+  animation: hh-fade-up 0.4s ease-out both;
 }

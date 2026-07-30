@@ -17,7 +17,10 @@ export function SiteFooter({ className = "", style }: SiteFooterProps) {
     >
       <p>{DISCLAIMER}</p>
       <p className="mt-2">
-        <Link href="/legal" className="underline-offset-2 hover:underline">
+        <Link
+          href="/legal"
+          className="font-medium text-[var(--hh-warm)]/90 underline-offset-2 hover:underline"
+        >
           Reglas / Legal
         </Link>
       </p>

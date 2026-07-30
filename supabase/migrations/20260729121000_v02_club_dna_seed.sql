@@ -1,0 +1,52 @@
+begin;
+
+insert into public.content_club_dna (id, names, puzzle_type, answer, accepted_aliases)
+values
+  ('cd01', '["Messi","Agüero","Di María","Neymar"]'::jsonb, 'who_out', 'Neymar', '["neymar jr"]'::jsonb),
+  ('cd02', '["CR7","Benzema","Modric","Haaland"]'::jsonb, 'who_out', 'Haaland', '["erling haaland"]'::jsonb),
+  ('cd03', '["Pelé","Maradona","Zidane","Jordan"]'::jsonb, 'who_out', 'Jordan', '["michael jordan"]'::jsonb),
+  ('cd04', '["Brasil","Argentina","Uruguay","España"]'::jsonb, 'who_out', 'España', '["espana"]'::jsonb),
+  ('cd05', '["Barcelona","Real Madrid","Atlético","Lakers"]'::jsonb, 'who_out', 'Lakers', '[]'::jsonb),
+  ('cd06', '["Mbappé","Griezmann","Pogba","Lewandowski"]'::jsonb, 'who_out', 'Lewandowski', '["lewa"]'::jsonb),
+  ('cd07', '["Buffon","Casillas","Neuer","Ronaldo Nazário"]'::jsonb, 'who_out', 'Ronaldo Nazário', '["ronaldo","fenomeno"]'::jsonb),
+  ('cd08', '["Salah","Mané","Firmino","Vinicius"]'::jsonb, 'who_out', 'Vinicius', '["vini","vinicius jr"]'::jsonb),
+  ('cd09', '["Iniesta","Xavi","Busquets","Kroos"]'::jsonb, 'who_out', 'Kroos', '[]'::jsonb),
+  ('cd10', '["Suárez","Cavani","Forlán","Kane"]'::jsonb, 'who_out', 'Kane', '["harry kane"]'::jsonb),
+  ('cd11', '["Colombia","Chile","Perú","Italia"]'::jsonb, 'who_out', 'Italia', '[]'::jsonb),
+  ('cd12', '["PSG","OM","Lyon","Bayern"]'::jsonb, 'who_out', 'Bayern', '["bayern munich"]'::jsonb),
+  ('cd13', '["Tevez","Mascherano","Kun","Hazard"]'::jsonb, 'who_out', 'Hazard', '["eden hazard"]'::jsonb),
+  ('cd14', '["Falcao","James","Cuadrado","Bale"]'::jsonb, 'who_out', 'Bale', '["gareth bale"]'::jsonb),
+  ('cd15', '["Ospina","Higuita","Mondragón","Navas"]'::jsonb, 'who_out', 'Navas', '["keylor navas"]'::jsonb),
+  ('cd16', '["River","Boca","Racing","Flamengo"]'::jsonb, 'who_out', 'Flamengo', '[]'::jsonb),
+  ('cd17', '["Valverde","Bellingham","Camavinga","Pedri"]'::jsonb, 'who_out', 'Pedri', '[]'::jsonb),
+  ('cd18', '["Dibu","Oblak","Alisson","Courtois"]'::jsonb, 'who_out', 'Courtois', '[]'::jsonb),
+  ('cd19', '["Higuaín","Icardi","Lautaro","Havertz"]'::jsonb, 'who_out', 'Havertz', '[]'::jsonb),
+  ('cd20', '["Copas América","Mundial","Libertadores","NBA"]'::jsonb, 'who_out', 'NBA', '[]'::jsonb),
+  ('cd21', '["Messi","Xavi","Iniesta","Piqué"]'::jsonb, 'what_links', 'Barcelona', '["barca","fc barcelona"]'::jsonb),
+  ('cd22', '["CR7","Rooney","Giggs","Scholes"]'::jsonb, 'what_links', 'Manchester United', '["man utd","united"]'::jsonb),
+  ('cd23', '["Ronaldo","Ronaldinho","Kaká","Rivaldo"]'::jsonb, 'what_links', 'Brasil', '["brazil","selecao"]'::jsonb),
+  ('cd24', '["Zidane","Henry","Vieira","Makelele"]'::jsonb, 'what_links', 'Francia', '["france"]'::jsonb),
+  ('cd25', '["Riquelme","Tevez","Palermo","Battaglia"]'::jsonb, 'what_links', 'Boca', '["boca juniors"]'::jsonb),
+  ('cd26', '["Francescoli","Ortega","Alonso","Gallardo"]'::jsonb, 'what_links', 'River', '["river plate"]'::jsonb),
+  ('cd27', '["Lampard","Drogba","Terry","Cech"]'::jsonb, 'what_links', 'Chelsea', '[]'::jsonb),
+  ('cd28', '["Gerrard","Torres","Carragher","Alonso"]'::jsonb, 'what_links', 'Liverpool', '[]'::jsonb),
+  ('cd29', '["Pirlo","Buffon","Chiellini","Bonucci"]'::jsonb, 'what_links', 'Juventus', '["juve"]'::jsonb),
+  ('cd30', '["Raúl","Casillas","Hierro","Zidane"]'::jsonb, 'what_links', 'Real Madrid', '["madrid"]'::jsonb),
+  ('cd31', '["Aguero","Silva","Kompany","Yaya Touré"]'::jsonb, 'what_links', 'Manchester City', '["man city","city"]'::jsonb),
+  ('cd32', '["Neymar","Thiago Silva","Marquinhos","Mbappé"]'::jsonb, 'what_links', 'PSG', '["paris"]'::jsonb),
+  ('cd33', '["James","Falcao","Cuadrado","Ospina"]'::jsonb, 'what_links', 'Colombia', '[]'::jsonb),
+  ('cd34', '["Messi","Di María","Otamendi","Dibu"]'::jsonb, 'what_links', 'Argentina', '["albiceleste"]'::jsonb),
+  ('cd35', '["Modric","Rakitic","Mandzukic","Perisic"]'::jsonb, 'what_links', 'Croacia', '["croatia"]'::jsonb),
+  ('cd36', '["Lewandowski","Müller","Neuer","Kimmich"]'::jsonb, 'what_links', 'Bayern', '["bayern munich"]'::jsonb),
+  ('cd37', '["Benzema","Valverde","Vini","Courtois"]'::jsonb, 'what_links', 'Real Madrid', '["madrid"]'::jsonb),
+  ('cd38', '["Pedri","Gavi","Araujo","Ter Stegen"]'::jsonb, 'what_links', 'Barcelona', '["barca"]'::jsonb),
+  ('cd39', '["Salah","Van Dijk","Alisson","Robertson"]'::jsonb, 'what_links', 'Liverpool', '[]'::jsonb),
+  ('cd40', '["Haaland","De Bruyne","Rodri","Foden"]'::jsonb, 'what_links', 'Manchester City', '["city","man city"]'::jsonb)
+on conflict (id) do update set
+  names = excluded.names,
+  puzzle_type = excluded.puzzle_type,
+  answer = excluded.answer,
+  accepted_aliases = excluded.accepted_aliases,
+  active = true;
+
+commit;

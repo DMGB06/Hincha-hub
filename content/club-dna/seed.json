@@ -1,0 +1,545 @@
+[
+  {
+    "id": "cd01",
+    "names": [
+      "Messi",
+      "Agüero",
+      "Di María",
+      "Neymar"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Neymar",
+    "acceptedAliases": [
+      "neymar jr"
+    ]
+  },
+  {
+    "id": "cd02",
+    "names": [
+      "CR7",
+      "Benzema",
+      "Modric",
+      "Haaland"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Haaland",
+    "acceptedAliases": [
+      "erling haaland"
+    ]
+  },
+  {
+    "id": "cd03",
+    "names": [
+      "Pelé",
+      "Maradona",
+      "Zidane",
+      "Jordan"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Jordan",
+    "acceptedAliases": [
+      "michael jordan"
+    ]
+  },
+  {
+    "id": "cd04",
+    "names": [
+      "Brasil",
+      "Argentina",
+      "Uruguay",
+      "España"
+    ],
+    "puzzleType": "who_out",
+    "answer": "España",
+    "acceptedAliases": [
+      "espana"
+    ]
+  },
+  {
+    "id": "cd05",
+    "names": [
+      "Barcelona",
+      "Real Madrid",
+      "Atlético",
+      "Lakers"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Lakers",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd06",
+    "names": [
+      "Mbappé",
+      "Griezmann",
+      "Pogba",
+      "Lewandowski"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Lewandowski",
+    "acceptedAliases": [
+      "lewa"
+    ]
+  },
+  {
+    "id": "cd07",
+    "names": [
+      "Buffon",
+      "Casillas",
+      "Neuer",
+      "Ronaldo Nazário"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Ronaldo Nazário",
+    "acceptedAliases": [
+      "ronaldo",
+      "fenomeno"
+    ]
+  },
+  {
+    "id": "cd08",
+    "names": [
+      "Salah",
+      "Mané",
+      "Firmino",
+      "Vinicius"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Vinicius",
+    "acceptedAliases": [
+      "vini",
+      "vinicius jr"
+    ]
+  },
+  {
+    "id": "cd09",
+    "names": [
+      "Iniesta",
+      "Xavi",
+      "Busquets",
+      "Kroos"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Kroos",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd10",
+    "names": [
+      "Suárez",
+      "Cavani",
+      "Forlán",
+      "Kane"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Kane",
+    "acceptedAliases": [
+      "harry kane"
+    ]
+  },
+  {
+    "id": "cd11",
+    "names": [
+      "Colombia",
+      "Chile",
+      "Perú",
+      "Italia"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Italia",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd12",
+    "names": [
+      "PSG",
+      "OM",
+      "Lyon",
+      "Bayern"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Bayern",
+    "acceptedAliases": [
+      "bayern munich"
+    ]
+  },
+  {
+    "id": "cd13",
+    "names": [
+      "Tevez",
+      "Mascherano",
+      "Kun",
+      "Hazard"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Hazard",
+    "acceptedAliases": [
+      "eden hazard"
+    ]
+  },
+  {
+    "id": "cd14",
+    "names": [
+      "Falcao",
+      "James",
+      "Cuadrado",
+      "Bale"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Bale",
+    "acceptedAliases": [
+      "gareth bale"
+    ]
+  },
+  {
+    "id": "cd15",
+    "names": [
+      "Ospina",
+      "Higuita",
+      "Mondragón",
+      "Navas"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Navas",
+    "acceptedAliases": [
+      "keylor navas"
+    ]
+  },
+  {
+    "id": "cd16",
+    "names": [
+      "River",
+      "Boca",
+      "Racing",
+      "Flamengo"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Flamengo",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd17",
+    "names": [
+      "Valverde",
+      "Bellingham",
+      "Camavinga",
+      "Pedri"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Pedri",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd18",
+    "names": [
+      "Dibu",
+      "Oblak",
+      "Alisson",
+      "Courtois"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Courtois",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd19",
+    "names": [
+      "Higuaín",
+      "Icardi",
+      "Lautaro",
+      "Havertz"
+    ],
+    "puzzleType": "who_out",
+    "answer": "Havertz",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd20",
+    "names": [
+      "Copas América",
+      "Mundial",
+      "Libertadores",
+      "NBA"
+    ],
+    "puzzleType": "who_out",
+    "answer": "NBA",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd21",
+    "names": [
+      "Messi",
+      "Xavi",
+      "Iniesta",
+      "Piqué"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Barcelona",
+    "acceptedAliases": [
+      "barca",
+      "fc barcelona"
+    ]
+  },
+  {
+    "id": "cd22",
+    "names": [
+      "CR7",
+      "Rooney",
+      "Giggs",
+      "Scholes"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Manchester United",
+    "acceptedAliases": [
+      "man utd",
+      "united"
+    ]
+  },
+  {
+    "id": "cd23",
+    "names": [
+      "Ronaldo",
+      "Ronaldinho",
+      "Kaká",
+      "Rivaldo"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Brasil",
+    "acceptedAliases": [
+      "brazil",
+      "selecao"
+    ]
+  },
+  {
+    "id": "cd24",
+    "names": [
+      "Zidane",
+      "Henry",
+      "Vieira",
+      "Makelele"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Francia",
+    "acceptedAliases": [
+      "france"
+    ]
+  },
+  {
+    "id": "cd25",
+    "names": [
+      "Riquelme",
+      "Tevez",
+      "Palermo",
+      "Battaglia"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Boca",
+    "acceptedAliases": [
+      "boca juniors"
+    ]
+  },
+  {
+    "id": "cd26",
+    "names": [
+      "Francescoli",
+      "Ortega",
+      "Alonso",
+      "Gallardo"
+    ],
+    "puzzleType": "what_links",
+    "answer": "River",
+    "acceptedAliases": [
+      "river plate"
+    ]
+  },
+  {
+    "id": "cd27",
+    "names": [
+      "Lampard",
+      "Drogba",
+      "Terry",
+      "Cech"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Chelsea",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd28",
+    "names": [
+      "Gerrard",
+      "Torres",
+      "Carragher",
+      "Alonso"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Liverpool",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd29",
+    "names": [
+      "Pirlo",
+      "Buffon",
+      "Chiellini",
+      "Bonucci"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Juventus",
+    "acceptedAliases": [
+      "juve"
+    ]
+  },
+  {
+    "id": "cd30",
+    "names": [
+      "Raúl",
+      "Casillas",
+      "Hierro",
+      "Zidane"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Real Madrid",
+    "acceptedAliases": [
+      "madrid"
+    ]
+  },
+  {
+    "id": "cd31",
+    "names": [
+      "Aguero",
+      "Silva",
+      "Kompany",
+      "Yaya Touré"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Manchester City",
+    "acceptedAliases": [
+      "man city",
+      "city"
+    ]
+  },
+  {
+    "id": "cd32",
+    "names": [
+      "Neymar",
+      "Thiago Silva",
+      "Marquinhos",
+      "Mbappé"
+    ],
+    "puzzleType": "what_links",
+    "answer": "PSG",
+    "acceptedAliases": [
+      "paris"
+    ]
+  },
+  {
+    "id": "cd33",
+    "names": [
+      "James",
+      "Falcao",
+      "Cuadrado",
+      "Ospina"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Colombia",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd34",
+    "names": [
+      "Messi",
+      "Di María",
+      "Otamendi",
+      "Dibu"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Argentina",
+    "acceptedAliases": [
+      "albiceleste"
+    ]
+  },
+  {
+    "id": "cd35",
+    "names": [
+      "Modric",
+      "Rakitic",
+      "Mandzukic",
+      "Perisic"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Croacia",
+    "acceptedAliases": [
+      "croatia"
+    ]
+  },
+  {
+    "id": "cd36",
+    "names": [
+      "Lewandowski",
+      "Müller",
+      "Neuer",
+      "Kimmich"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Bayern",
+    "acceptedAliases": [
+      "bayern munich"
+    ]
+  },
+  {
+    "id": "cd37",
+    "names": [
+      "Benzema",
+      "Valverde",
+      "Vini",
+      "Courtois"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Real Madrid",
+    "acceptedAliases": [
+      "madrid"
+    ]
+  },
+  {
+    "id": "cd38",
+    "names": [
+      "Pedri",
+      "Gavi",
+      "Araujo",
+      "Ter Stegen"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Barcelona",
+    "acceptedAliases": [
+      "barca"
+    ]
+  },
+  {
+    "id": "cd39",
+    "names": [
+      "Salah",
+      "Van Dijk",
+      "Alisson",
+      "Robertson"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Liverpool",
+    "acceptedAliases": []
+  },
+  {
+    "id": "cd40",
+    "names": [
+      "Haaland",
+      "De Bruyne",
+      "Rodri",
+      "Foden"
+    ],
+    "puzzleType": "what_links",
+    "answer": "Manchester City",
+    "acceptedAliases": [
+      "city",
+      "man city"
+    ]
+  }
+]
