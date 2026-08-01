@@ -22,6 +22,7 @@ import {
   pickImpostorMemberId,
   shuffleTurnOrder,
   type ClueChannel,
+  type HintMode,
   type ImpostorConfig,
   type SecretWord,
 } from "../src/domain/mesa/impostor-config";
@@ -307,6 +308,7 @@ export default class MesaServer implements Party.Server {
         loaded.room.mode === "impostor"
           ? defaultImpostorConfig(
               loaded.room.impostorConfig?.clueChannel ?? "spoken",
+              loaded.room.impostorConfig?.hintMode ?? "categoria",
             )
           : null,
     });
@@ -499,11 +501,13 @@ export default class MesaServer implements Party.Server {
         const clueChannel = String(
           msg.clueChannel ?? "spoken",
         ) as ClueChannel;
+        const hintMode = String(msg.hintMode ?? "categoria") as HintMode;
         this.state = reduce(this.state, {
           type: "set_mode",
           memberId,
           mode,
           clueChannel,
+          hintMode,
           now,
         }).state;
         // Igual que set_max_players: no bloquear el broadcast por Supabase.
@@ -512,7 +516,10 @@ export default class MesaServer implements Party.Server {
           roomId: this.state.roomId,
           mode: this.state.mode,
           impostorConfig: this.state.impostorConfig
-            ? { clueChannel: this.state.impostorConfig.clueChannel }
+            ? {
+                clueChannel: this.state.impostorConfig.clueChannel,
+                hintMode: this.state.impostorConfig.hintMode,
+              }
             : null,
         }).catch((e) =>
           console.error(

@@ -32,7 +32,10 @@ export async function POST(req: Request) {
       leftAt?: string;
       closedAt?: string | null;
       mode?: "classic" | "impostor";
-      impostorConfig?: { clueChannel: "spoken" | "typed" } | null;
+      impostorConfig?: {
+        clueChannel: "spoken" | "typed";
+        hintMode?: "categoria" | "sin_pista";
+      } | null;
       afterRoundIndex?: number;
       votes?: Record<string, string>;
       ejectedMemberId?: string | null;

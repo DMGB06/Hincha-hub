@@ -19,9 +19,9 @@ export function ImpostorRoleReveal({ role, word, category, visible }: Props) {
         </h2>
         {isImpostor ? (
           <p className="mt-4 text-sm text-[var(--hh-muted)]">
-            No conocés la palabra
-            {category ? ` · categoría: ${category}` : ""}. Escuchá las pistas y
-            fingí.
+            {category
+              ? `No conocés la palabra, pero sabés la categoría: ${category}. Escuchá las pistas y fingí.`
+              : "No conocés la palabra y no hay pista. Escuchá las pistas de los demás y fingí."}
           </p>
         ) : (
           <>

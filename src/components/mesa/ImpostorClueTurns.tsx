@@ -14,6 +14,7 @@ type Props = {
   members: Member[];
   clues: Clue[];
   currentTurnMemberId: string | null;
+  turnOrder: string[];
   clueChannel: "spoken" | "typed";
   endsAt: number | null;
   now: number;
@@ -29,6 +30,7 @@ export function ImpostorClueTurns({
   members,
   clues,
   currentTurnMemberId,
+  turnOrder,
   clueChannel,
   endsAt,
   now,
@@ -44,6 +46,7 @@ export function ImpostorClueTurns({
     members.find((m) => m.id === currentTurnMemberId)?.nick ?? "…";
   const myTurn = currentTurnMemberId === memberId && !isGhost;
   const roundClues = clues.filter((c) => c.round === clueRound);
+  const currentIndex = turnOrder.indexOf(currentTurnMemberId ?? "");
 
   return (
     <div className="space-y-4">
@@ -51,7 +54,34 @@ export function ImpostorClueTurns({
       <p className="text-4xl tabular-nums">{secs}s</p>
       <p className="text-sm text-[var(--hh-muted)]">
         Turno de <span className="text-[var(--hh-text)]">{currentNick}</span>
+        {myTurn ? " (vos)" : ""}
       </p>
+
+      {turnOrder.length > 0 && (
+        <ol className="flex flex-wrap items-center gap-x-1 gap-y-2 text-xs text-[var(--hh-muted)]">
+          {turnOrder.map((id, i) => {
+            const nick = members.find((m) => m.id === id)?.nick ?? "…";
+            const isCurrent = i === currentIndex;
+            const done = currentIndex >= 0 && i < currentIndex;
+            return (
+              <li key={id} className="flex items-center gap-1">
+                {i > 0 && <span aria-hidden>→</span>}
+                <span
+                  className={
+                    isCurrent
+                      ? "rounded-full bg-[var(--hh-warm)]/15 px-2 py-0.5 font-medium text-[var(--hh-warm)]"
+                      : done
+                        ? "px-1 line-through opacity-50"
+                        : "px-1"
+                  }
+                >
+                  {i + 1}. {nick}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
       {roundClues.length > 0 && (
         <ul className="space-y-2">

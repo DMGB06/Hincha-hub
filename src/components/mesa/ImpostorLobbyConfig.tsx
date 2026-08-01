@@ -1,21 +1,24 @@
 "use client";
 
-import type { ClueChannel } from "@/domain/mesa/impostor-config";
+import type { ClueChannel, HintMode } from "@/domain/mesa/impostor-config";
 
 type Props = {
   mode: "classic" | "impostor";
   clueChannel: ClueChannel;
+  hintMode: HintMode;
   playerCount: number;
   disabled?: boolean;
   onChange: (next: {
     mode: "classic" | "impostor";
     clueChannel: ClueChannel;
+    hintMode: HintMode;
   }) => void;
 };
 
 export function ImpostorLobbyConfig({
   mode,
   clueChannel,
+  hintMode,
   playerCount,
   disabled,
   onChange,
@@ -32,7 +35,7 @@ export function ImpostorLobbyConfig({
           className={`rounded-lg px-3 py-2 text-sm ${
             mode === "classic" ? "bg-white text-black" : "bg-black/20"
           }`}
-          onClick={() => onChange({ mode: "classic", clueChannel })}
+          onClick={() => onChange({ mode: "classic", clueChannel, hintMode })}
         >
           Clásico
         </button>
@@ -42,7 +45,7 @@ export function ImpostorLobbyConfig({
           className={`rounded-lg px-3 py-2 text-sm ${
             mode === "impostor" ? "bg-white text-black" : "bg-black/20"
           }`}
-          onClick={() => onChange({ mode: "impostor", clueChannel })}
+          onClick={() => onChange({ mode: "impostor", clueChannel, hintMode })}
           title={!canImpostor ? "Necesitás 3 jugadores" : undefined}
         >
           Impostor
@@ -65,6 +68,7 @@ export function ImpostorLobbyConfig({
                 onChange({
                   mode,
                   clueChannel: e.target.value as ClueChannel,
+                  hintMode,
                 })
               }
             >
@@ -72,9 +76,27 @@ export function ImpostorLobbyConfig({
               <option value="typed">Escritas (en la app)</option>
             </select>
           </label>
+          <label className="block text-xs text-[var(--hh-muted)]">
+            Ayuda para el Impostor
+            <select
+              className="hh-input mt-1 w-full"
+              disabled={disabled}
+              value={hintMode}
+              onChange={(e) =>
+                onChange({
+                  mode,
+                  clueChannel,
+                  hintMode: e.target.value as HintMode,
+                })
+              }
+            >
+              <option value="categoria">Con pista (ve la categoría)</option>
+              <option value="sin_pista">Sin pista (más difícil)</option>
+            </select>
+          </label>
           <p className="text-xs text-[var(--hh-muted)]">
-            Todos reciben una palabra secreta excepto el Impostor. Dan pistas
-            por turnos, discuten y votan.
+            Todos reciben una palabra secreta excepto el Impostor. El orden de
+            turnos se sortea, dan pistas una vuelta, discuten y votan.
           </p>
         </>
       )}

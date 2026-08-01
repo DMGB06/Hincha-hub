@@ -10,8 +10,13 @@ export const MIN_PLAYERS_IMPOSTOR = 3;
 export const CLUE_CHANNELS = ["spoken", "typed"] as const;
 export type ClueChannel = (typeof CLUE_CHANNELS)[number];
 
+/** Qué ve el Impostor al arrancar: la categoría de la palabra o nada. */
+export const HINT_MODES = ["categoria", "sin_pista"] as const;
+export type HintMode = (typeof HINT_MODES)[number];
+
 export type ImpostorConfig = {
   clueChannel: ClueChannel;
+  hintMode: HintMode;
   discussionMs: number;
   votingMs: number;
   clueTurnMs: number;
@@ -39,9 +44,11 @@ export type SecretWord = {
 
 export function defaultImpostorConfig(
   clueChannel: ClueChannel = "spoken",
+  hintMode: HintMode = "categoria",
 ): ImpostorConfig {
   return {
     clueChannel,
+    hintMode,
     discussionMs: DISCUSSION_MS,
     votingMs: VOTING_MS,
     clueTurnMs: CLUE_TURN_MS,
@@ -52,14 +59,19 @@ export function defaultImpostorConfig(
 
 export function validateImpostorConfig(raw: {
   clueChannel?: unknown;
+  hintMode?: unknown;
 }): { ok: true; config: ImpostorConfig } | { ok: false; reason: string } {
   const channel = String(raw.clueChannel ?? "spoken");
   if (!(CLUE_CHANNELS as readonly string[]).includes(channel)) {
     return { ok: false, reason: "El canal de pistas debe ser hablado o escrito." };
   }
+  const hint = String(raw.hintMode ?? "categoria");
+  if (!(HINT_MODES as readonly string[]).includes(hint)) {
+    return { ok: false, reason: "La pista del Impostor debe ser categoría o sin pista." };
+  }
   return {
     ok: true,
-    config: defaultImpostorConfig(channel as ClueChannel),
+    config: defaultImpostorConfig(channel as ClueChannel, hint as HintMode),
   };
 }
 

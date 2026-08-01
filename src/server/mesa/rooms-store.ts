@@ -22,6 +22,7 @@ export type RoomRow = {
   mode?: "classic" | "impostor";
   impostorConfig?: {
     clueChannel: "spoken" | "typed";
+    hintMode?: "categoria" | "sin_pista";
   } | null;
 };
 

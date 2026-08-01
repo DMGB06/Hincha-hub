@@ -87,6 +87,44 @@ describe("impostor engine", () => {
     expect(privatePayloadForMember(s, "m2")?.category).toBe("jugador");
   });
 
+  it("sin_pista oculta la categoría al impostor pero no al resto", () => {
+    let s = createEmptyRoom({ roomId: "r1", code: "GOL-SINP" });
+    for (const [id, nick] of [
+      ["m1", "Host"],
+      ["m2", "Dos"],
+      ["m3", "Tres"],
+    ] as const) {
+      s = reduce(s, {
+        type: "join",
+        memberId: id,
+        guestId: `g-${id}`,
+        nick,
+        now: 1,
+      }).state;
+    }
+    s = reduce(s, {
+      type: "set_mode",
+      memberId: "m1",
+      mode: "impostor",
+      clueChannel: "typed",
+      hintMode: "sin_pista",
+      now: 4,
+    }).state;
+    s = reduce(s, {
+      type: "start_impostor",
+      memberId: "m1",
+      impostorMemberId: "m2",
+      secretWord: { id: "w1", word: "Messi", category: "jugador" },
+      turnOrder: ["m1", "m2", "m3"],
+      now: 5,
+    }).state;
+    expect(privatePayloadForMember(s, "m2")?.category).toBeNull();
+    expect(privatePayloadForMember(s, "m1")?.category).toBe("jugador");
+    expect(privatePayloadForMember(s, "m1")?.word).toBe("Messi");
+    const pub = publicRoomState(s);
+    expect(pub.impostorConfig?.hintMode).toBe("sin_pista");
+  });
+
   it("expone turno actual sin filtrar secretos", () => {
     let s = impostorRoomThree();
     s = reduce(s, { type: "tick", now: s.roleRevealEndsAt! }).state;

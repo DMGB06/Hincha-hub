@@ -15,6 +15,19 @@ describe("impostor-config", () => {
     expect(validateImpostorConfig({ clueChannel: "chat" }).ok).toBe(false);
   });
 
+  it("valida pista del impostor (categoría / sin pista)", () => {
+    const def = validateImpostorConfig({ clueChannel: "spoken" });
+    expect(def.ok && def.config.hintMode).toBe("categoria");
+    const sin = validateImpostorConfig({
+      clueChannel: "spoken",
+      hintMode: "sin_pista",
+    });
+    expect(sin.ok && sin.config.hintMode).toBe("sin_pista");
+    expect(
+      validateImpostorConfig({ clueChannel: "spoken", hintMode: "letra" }).ok,
+    ).toBe(false);
+  });
+
   it("normaliza pistas", () => {
     expect(normalizeClue("  gol  olímpico ").ok).toBe(true);
     expect(normalizeClue("").ok).toBe(false);

@@ -8,6 +8,7 @@ import { REACTION_IDS, type MesaGameSlug } from "@/domain/mesa/phases";
 import {
   ROLE_REVEAL_MS,
   type ClueChannel,
+  type HintMode,
 } from "@/domain/mesa/impostor-config";
 import { ImpostorLobbyConfig } from "@/components/mesa/ImpostorLobbyConfig";
 import { ImpostorRoleReveal } from "@/components/mesa/ImpostorRoleReveal";
@@ -48,6 +49,7 @@ type PublicState = {
   mode: "classic" | "impostor";
   impostorConfig: {
     clueChannel: ClueChannel;
+    hintMode: HintMode;
     discussionMs: number;
     votingMs: number;
     clueTurnMs: number;
@@ -147,6 +149,7 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
   );
   const [showRoleReveal, setShowRoleReveal] = useState(false);
   const [clueChannel, setClueChannel] = useState<ClueChannel>("spoken");
+  const [hintMode, setHintMode] = useState<HintMode>("categoria");
   const [now, setNow] = useState(() => Date.now());
   const socketRef = useRef<PartySocket | null>(null);
   const roleRevealShown = useRef(false);
@@ -171,6 +174,7 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
   useEffect(() => {
     if (state?.impostorConfig) {
       setClueChannel(state.impostorConfig.clueChannel);
+      setHintMode(state.impostorConfig.hintMode ?? "categoria");
     }
   }, [state?.impostorConfig]);
 
@@ -525,13 +529,16 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
             <ImpostorLobbyConfig
               mode={state.mode}
               clueChannel={clueChannel}
+              hintMode={hintMode}
               playerCount={state.members.length}
-              onChange={({ mode, clueChannel: ch }) => {
+              onChange={({ mode, clueChannel: ch, hintMode: hm }) => {
                 setClueChannel(ch);
+                setHintMode(hm);
                 send({
                   type: "room.set_mode",
                   mode,
                   clueChannel: ch,
+                  hintMode: hm,
                 });
               }}
             />
@@ -794,6 +801,7 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
           members={state.members}
           clues={state.clues ?? []}
           currentTurnMemberId={state.currentTurnMemberId}
+          turnOrder={state.turnOrder ?? []}
           clueChannel={state.impostorConfig?.clueChannel ?? "spoken"}
           endsAt={state.clueTurnEndsAt}
           now={now}

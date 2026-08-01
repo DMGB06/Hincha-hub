@@ -21,6 +21,7 @@ import {
   shuffleTurnOrder,
   validateImpostorConfig,
   type ClueChannel,
+  type HintMode,
   type FactionWinner,
   type ImpostorClue,
   type ImpostorConfig,
@@ -177,6 +178,7 @@ export type EngineEvent =
       memberId: string;
       mode: RoomMode;
       clueChannel?: ClueChannel;
+      hintMode?: HintMode;
       now: number;
     }
   | {
@@ -833,6 +835,7 @@ export function reduce(state: LiveRoomState, event: EngineEvent): ReduceResult {
       }
       const validated = validateImpostorConfig({
         clueChannel: event.clueChannel ?? "spoken",
+        hintMode: event.hintMode ?? "categoria",
       });
       if (!validated.ok) {
         throw new EngineError("VALIDATION", validated.reason);
@@ -1465,7 +1468,10 @@ export function privatePayloadForMember(
   if (role === "impostor") {
     return {
       myRole: "impostor",
-      category: state.secretWord.category,
+      category:
+        state.impostorConfig?.hintMode === "sin_pista"
+          ? null
+          : state.secretWord.category,
     };
   }
   return {
@@ -1492,6 +1498,7 @@ export function publicRoomState(state: LiveRoomState) {
       state.mode === "impostor" && state.impostorConfig
         ? {
             clueChannel: state.impostorConfig.clueChannel,
+            hintMode: state.impostorConfig.hintMode,
             discussionMs: state.impostorConfig.discussionMs,
             votingMs: state.impostorConfig.votingMs,
             clueTurnMs: state.impostorConfig.clueTurnMs,
