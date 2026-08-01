@@ -16,14 +16,35 @@ export function SiteFooter({ className = "", style }: SiteFooterProps) {
       style={style}
     >
       <p>{DISCLAIMER}</p>
-      <p className="mt-2">
+      <nav
+        aria-label="Documentos legales"
+        className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1"
+      >
         <Link
           href="/legal"
-          className="font-medium text-[var(--hh-warm)]/90 underline-offset-2 hover:underline"
+          className="underline-offset-2 transition hover:text-[var(--hh-text)] hover:underline"
         >
-          Reglas / Legal
+          Legal
         </Link>
-      </p>
+        <Link
+          href="/legal/privacidad"
+          className="underline-offset-2 transition hover:text-[var(--hh-text)] hover:underline"
+        >
+          Privacidad
+        </Link>
+        <Link
+          href="/legal/terminos"
+          className="underline-offset-2 transition hover:text-[var(--hh-text)] hover:underline"
+        >
+          Términos
+        </Link>
+        <Link
+          href="/legal/cookies"
+          className="underline-offset-2 transition hover:text-[var(--hh-text)] hover:underline"
+        >
+          Cookies
+        </Link>
+      </nav>
     </footer>
   );
 }

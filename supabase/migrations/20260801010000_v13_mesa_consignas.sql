@@ -1,0 +1,83 @@
+-- v13: consignas para Festejo Relámpago (mesa party).
+-- El actor recibe la consigna por canal privado; el resto ve 4 opciones
+-- (real + 3 distractoras) y vota. Sin doble sentido ni riesgo físico.
+
+create table if not exists public.content_consignas (
+  id text primary key,
+  consigna text not null,
+  distractoras text[] not null,
+  dificultad_fisica text not null default 'suave'
+    check (dificultad_fisica in ('suave', 'media')),
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  constraint content_consignas_distract_len check (cardinality(distractoras) = 3)
+);
+
+alter table public.content_consignas enable row level security;
+
+insert into public.content_consignas (id, consigna, distractoras, dificultad_fisica) values
+  ('co01', 'Festejá un gol como si fueras el DT más emocionado del mundo.',
+    array['Simulá una falta en el área','Celebrá un corner a favor','Pedí cambio con cara de bronca'], 'suave'),
+  ('co02', 'Imitá a un arquero atajando un penal decisivo.',
+    array['Festejá un gol de chilena','Discutí con el árbitro','Hacé la ola vos solo'], 'media'),
+  ('co03', 'Relatá un gol imaginario como si fueras locutor de radio.',
+    array['Cantá el hit de tu hinchada','Pedí un autógrafo a un compañero','Simulá una lesión'], 'suave'),
+  ('co04', 'Hacé como si patearas el penal más importante de tu vida.',
+    array['Atajá un penal','Levantá la Copa','Protestá un offside'], 'suave'),
+  ('co05', 'Imitá a un jugador que se calambró en el minuto 90.',
+    array['Festejá un hat-trick','Pedí la camiseta al rival','Celebrá el ascenso'], 'media'),
+  ('co06', 'Festejá como si tu equipo acabara de salir campeón.',
+    array['Llorá una derrota amarga','Simulá un gol en contra','Pedí clemencia al VAR'], 'suave'),
+  ('co07', 'Hacé la seña de “¿estáis ciegos?” al árbitro imaginario.',
+    array['Pedí el balón al córner','Saludá a la hinchada','Abrázate con el DT'], 'suave'),
+  ('co08', 'Imitá a un 9 que define de taquito ante el arquero.',
+    array['Sacá un córner corto','Cabeceá al segundo palo','Regateá en la banda'], 'media'),
+  ('co09', 'Actuá el momento en que te expulsan y no querés irte.',
+    array['Entrás al partido como refuerzo','Pedís la camiseta 10','Festejás un empate'], 'suave'),
+  ('co10', 'Simulá el abrazo del plantel después de un gol agónico.',
+    array['Hacé una barrera de tiro libre','Calentá en la banda','Tomá agua en el entretiempo'], 'suave'),
+  ('co11', 'Imitá a un arquero que saca largo con el pie.',
+    array['Atajá con una mano','Organizá la defensa','Salí a cortar un centro'], 'media'),
+  ('co12', 'Festejá un gol mirando fijo a la cámara como en TikTok.',
+    array['Pedí disculpas por un error','Celebrá con un salto quieto','Señalá al banco'], 'suave'),
+  ('co13', 'Actuá a un técnico dibujando una jugada en el aire.',
+    array['Mandá a callar a la tribuna','Pedí un minuto de descuento','Abrazá al utilero'], 'suave'),
+  ('co14', 'Imitá el bailecito de un festejo viral de la Premier.',
+    array['Hacé el piquito de Maradona','Tirate al piso a lo rodilla','Besá el escudo'], 'media'),
+  ('co15', 'Hacé como si patearas una falta a tres dedos del muro.',
+    array['Sacá del medio','Pateá al corner','Tirás un centro al área'], 'suave'),
+  ('co16', 'Actuá a un hincha que acaba de ver el gol del ascenso.',
+    array['Te dormís en la platea','Pedís el boleto de vuelta','Criticás al DT'], 'suave'),
+  ('co17', 'Imitá a un lateral que tira un centro a la olla.',
+    array['Marcá al punta','Pedís la pelota al 5','Defendés un córner'], 'media'),
+  ('co18', 'Festejá un gol tapándote la oreja a los silbidos.',
+    array['Pedí perdón a la hinchada','Señalá la camiseta','Besá el césped'], 'suave'),
+  ('co19', 'Actuá el momento del VAR: manos en la cabeza, duda total.',
+    array['Celebrá antes de tiempo','Corrés a abrazar al juez','Pedís la repetición'], 'suave'),
+  ('co20', 'Imitá a un capitán levantando la copa en cámara lenta.',
+    array['Pasás la cinta de capitán','Hacés el sorteo de campo','Saludás a los rivales'], 'media'),
+  ('co21', 'Hacé de relator gritando “¡GOOOL!” alargado.',
+    array['Pedís la formación','Anunciás un cambio','Leés la tabla'], 'suave'),
+  ('co22', 'Actuá a un jugador que se disculpa tras un gol en contra.',
+    array['Festejás un autogol rival','Pedís el cambio','Abrazás al arquero'], 'suave'),
+  ('co23', 'Imitá el “caño” y el festejo inmediato después.',
+    array['Hacés una rabona','Pedís la pelota de mano','Defendés en bloque'], 'media'),
+  ('co24', 'Simulá que entrás a la cancha de titular por primera vez.',
+    array['Te retiran lesionado','Salís expulsado','Entrás de refuerzo a los 90'], 'suave'),
+  ('co25', 'Festejá un gol con la corrida hacia la bandera del córner.',
+    array['Te arrodillás en el centro','Señulás al cielo','Besás el brazalete'], 'media'),
+  ('co26', 'Actuá a un arquero que le grita a su defensa después de un gol.',
+    array['Pedís la pelota para sacar','Organizás la barrera','Festejás una atajada'], 'suave'),
+  ('co27', 'Imitá el momento en que mirás el reloj: quedan 30 segundos.',
+    array['Pedís tiempo muerto','Celebrás el final','Te tirás al piso a matar tiempo'], 'suave'),
+  ('co28', 'Hacé como si recibieras la medalla de campeón en el podio.',
+    array['Firmás autógrafos','Entrevistás al DT','Levantás al pibe de la mascota'], 'suave'),
+  ('co29', 'Actuá un tiro libre que se clava en el ángulo.',
+    array['Pateás al arco chico','Tirás un centro rasante','Hacés la pared'], 'media'),
+  ('co30', 'Imitá a un hincha vendiendo a su club como vendedor ambulante.',
+    array['Pedís la lista de precios del boletín','Cantás solo en el colectivo','Armás un banderazo'], 'suave')
+on conflict (id) do update set
+  consigna = excluded.consigna,
+  distractoras = excluded.distractoras,
+  dificultad_fisica = excluded.dificultad_fisica,
+  active = true;

@@ -3,6 +3,13 @@ export const ROOM_PHASES = [
   "countdown",
   "playing",
   "round_results",
+  "party",
+  "role_reveal",
+  "clue_turns",
+  "discussion",
+  "voting",
+  "vote_results",
+  "final_guess",
   "finished",
 ] as const;
 

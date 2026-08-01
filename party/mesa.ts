@@ -2,6 +2,7 @@ import type * as Party from "partykit/server";
 import {
   EngineError,
   createEmptyRoom,
+  privatePayloadForMember,
   publicRoomState,
   reduce,
   tryReact,
@@ -9,13 +10,27 @@ import {
 } from "../src/domain/mesa/engine";
 import { verifyRoomToken } from "../src/domain/mesa/room-token";
 import type { MesaGameSlug } from "../src/domain/mesa/phases";
-import { MESA_GAME_SLUGS } from "../src/domain/mesa/phases";
+import { EMPTY_TTL_MS, MESA_GAME_SLUGS } from "../src/domain/mesa/phases";
 import { scoreEitherOrAnswers, type EitherOrItem } from "../src/domain/games/either-or";
 import { scoreTriviaAnswers, type TriviaQuestion } from "../src/domain/games/trivia";
 import {
   scoreClubDnaAnswer,
   type ClubDnaPuzzle,
 } from "../src/domain/games/club-dna";
+import {
+  defaultImpostorConfig,
+  pickImpostorMemberId,
+  shuffleTurnOrder,
+  type ClueChannel,
+  type ImpostorConfig,
+  type SecretWord,
+} from "../src/domain/mesa/impostor-config";
+import {
+  isPartyKind,
+  type ConsignaCard,
+  type PartyQuestion,
+  type PrendaCard,
+} from "../src/domain/mesa/party";
 
 type ConnState = { memberId: string; guestId: string };
 
@@ -25,6 +40,18 @@ type MemberRow = {
   nick: string;
   joinedAt: string;
   totalScore: number;
+  alive?: boolean;
+  isGhost?: boolean;
+  avatarLook?: unknown | null;
+};
+
+type RoomMeta = {
+  id: string;
+  code: string;
+  mode?: "classic" | "impostor";
+  impostorConfig?: ImpostorConfig | null;
+  hostMemberId?: string | null;
+  maxPlayers?: number;
 };
 
 type PrepareRound = {
@@ -41,9 +68,25 @@ function appUrl(env: Party.Room["env"]) {
   );
 }
 
-function internalSecret(env: Party.Room["env"]) {
-  return String(env.ROOM_TOKEN_SECRET || "");
+function roomTokenSecret(env: Party.Room["env"]) {
+  return String(env.ROOM_TOKEN_SECRET || "").trim();
 }
+
+function internalSecret(env: Party.Room["env"]) {
+  const dedicated = String(env.INTERNAL_API_SECRET || "").trim();
+  if (dedicated) return dedicated;
+  const fallback = roomTokenSecret(env);
+  const url = appUrl(env);
+  const isLocal = /localhost|127\.0\.0\.1/.test(url);
+  if (!isLocal) {
+    throw new Error(
+      "Falta INTERNAL_API_SECRET en PartyKit (obligatorio fuera de localhost).",
+    );
+  }
+  return fallback;
+}
+
+const MAX_WS_MESSAGE_CHARS = 4_096;
 
 async function internal<T>(
   env: Party.Room["env"],
@@ -93,7 +136,8 @@ function scoreAnswer(
   const targetSec = Math.round(durationMs / 1000);
   if (gameSlug === "trivia_speed") {
     const items = privateItems as TriviaQuestion[];
-    const answers = (payload.answers as Array<{ itemId: string; choiceIndex: number }>) ?? [];
+    const answers =
+      (payload.answers as Array<{ itemId: string; choiceIndex: number }>) ?? [];
     return scoreTriviaAnswers(items, answers, answeredMs, targetSec).score;
   }
   if (gameSlug === "either_or") {
@@ -111,9 +155,39 @@ function scoreAnswer(
   ).score;
 }
 
+function scheduleAlarm(room: Party.Room, state: LiveRoomState) {
+  if (state.phase === "countdown" && state.countdownEndsAt) {
+    void room.storage.setAlarm(state.countdownEndsAt);
+  } else if (state.phase === "playing" && state.round) {
+    void room.storage.setAlarm(state.round.endsAt);
+  } else if (state.phase === "round_results" && state.resultsEndsAt) {
+    void room.storage.setAlarm(state.resultsEndsAt);
+  } else if (state.phase === "role_reveal" && state.roleRevealEndsAt) {
+    void room.storage.setAlarm(state.roleRevealEndsAt);
+  } else if (state.phase === "clue_turns" && state.clueTurnEndsAt) {
+    void room.storage.setAlarm(state.clueTurnEndsAt);
+  } else if (state.phase === "discussion" && state.discussionEndsAt) {
+    void room.storage.setAlarm(state.discussionEndsAt);
+  } else if (state.phase === "voting" && state.votingEndsAt) {
+    void room.storage.setAlarm(state.votingEndsAt);
+  } else if (state.phase === "vote_results" && state.voteResultsEndsAt) {
+    void room.storage.setAlarm(state.voteResultsEndsAt);
+  } else if (state.phase === "final_guess" && state.finalGuessEndsAt) {
+    void room.storage.setAlarm(state.finalGuessEndsAt);
+  } else if (state.phase === "party" && state.party) {
+    void room.storage.setAlarm(state.party.endsAt);
+  } else if (state.emptySince) {
+    void room.storage.setAlarm(state.emptySince + EMPTY_TTL_MS);
+  }
+}
+
 export default class MesaServer implements Party.Server {
   state: LiveRoomState | null = null;
   privateItems: unknown[] = [];
+  /** Preguntas con respuesta correcta de la partida party en curso. */
+  partyPrivate = new Map<string, TriviaQuestion>();
+  /** Prendas ya usadas en esta sesión de mesa (anti-repetición). */
+  usedPrendaIds = new Set<string>();
   durationMs = 45_000;
   lastReactAt = new Map<string, number>();
 
@@ -134,12 +208,59 @@ export default class MesaServer implements Party.Server {
     conn.send(JSON.stringify({ type: "error", error: { code, message } }));
   }
 
-  async loadMembers(roomId: string): Promise<MemberRow[]> {
-    const loaded = await internal<{ members: MemberRow[] }>(this.room.env, {
-      action: "load_members",
-      roomId,
-    });
-    return loaded.members;
+  sendPrivate(conn: Party.Connection, memberId: string) {
+    if (!this.state) return;
+    const payload = privatePayloadForMember(this.state, memberId);
+    if (!payload) return;
+    conn.send(JSON.stringify({ type: "player:private", data: payload }));
+  }
+
+  sendPrivateAll() {
+    if (!this.state || this.state.mode !== "impostor" || !this.state.impostorMemberId) {
+      return;
+    }
+    for (const conn of this.room.getConnections()) {
+      const cs = (conn as Party.Connection & { state?: ConnState }).state;
+      if (cs?.memberId) this.sendPrivate(conn, cs.memberId);
+    }
+  }
+
+  /** Consigna secreta solo al actor del Festejo (nunca en room:state). */
+  sendFestejoPrivate() {
+    if (!this.state?.party || this.state.party.kind !== "festejo") return;
+    const f = this.state.party.festejo;
+    if (!f || this.state.party.phase !== "acting") return;
+    const actorId = f.turnOrder[f.actorIndex];
+    if (!actorId) return;
+    for (const conn of this.room.getConnections()) {
+      const cs = (conn as Party.Connection & { state?: ConnState }).state;
+      if (cs?.memberId !== actorId) continue;
+      conn.send(
+        JSON.stringify({
+          type: "player:private",
+          data: { festejoConsigna: f.consignaTexto },
+        }),
+      );
+    }
+  }
+
+  kickDuplicateTabs(memberId: string, keep: Party.Connection) {
+    for (const conn of this.room.getConnections()) {
+      if (conn.id === keep.id) continue;
+      const cs = (conn as Party.Connection & { state?: ConnState }).state;
+      if (cs?.memberId === memberId) {
+        conn.send(
+          JSON.stringify({
+            type: "error",
+            error: {
+              code: "MULTI_TAB",
+              message: "Abriste la mesa en otra pestaña.",
+            },
+          }),
+        );
+        conn.close();
+      }
+    }
   }
 
   joinMember(state: LiveRoomState, row: MemberRow): LiveRoomState {
@@ -149,32 +270,58 @@ export default class MesaServer implements Party.Server {
       guestId: row.guestId,
       nick: row.nick,
       now: new Date(row.joinedAt).getTime(),
+      avatarLook: row.avatarLook ?? null,
     }).state;
     return {
       ...joined,
       members: joined.members.map((m) =>
-        m.id === row.id ? { ...m, totalScore: row.totalScore } : m,
+        m.id === row.id
+          ? {
+              ...m,
+              totalScore: row.totalScore,
+              alive: row.alive !== false,
+              isGhost: row.isGhost === true,
+              avatarLook: row.avatarLook ?? m.avatarLook ?? null,
+            }
+          : m,
       ),
     };
   }
 
   async ensureState(meta: { roomId: string; code: string }) {
     if (this.state) return;
-    const members = await this.loadMembers(meta.roomId);
+    const loaded = await internal<{
+      room: RoomMeta;
+      members: MemberRow[];
+    }>(this.room.env, {
+      action: "load_room",
+      roomId: meta.roomId,
+    });
 
-    let state = createEmptyRoom({ roomId: meta.roomId, code: meta.code });
-    for (const row of members) {
+    let state = createEmptyRoom({
+      roomId: meta.roomId,
+      code: meta.code,
+      maxPlayers: loaded.room.maxPlayers,
+      mode: loaded.room.mode === "impostor" ? "impostor" : "classic",
+      impostorConfig:
+        loaded.room.mode === "impostor"
+          ? defaultImpostorConfig(
+              loaded.room.impostorConfig?.clueChannel ?? "spoken",
+            )
+          : null,
+    });
+    for (const row of loaded.members) {
       state = this.joinMember(state, row);
+    }
+    if (
+      loaded.room.hostMemberId &&
+      state.members.some((m) => m.id === loaded.room.hostMemberId && !m.leftAt)
+    ) {
+      state = { ...state, hostMemberId: loaded.room.hostMemberId };
     }
     this.state = state;
   }
 
-  /**
-   * Quien se une por HTTP después de que la sala ya está viva no existe en el
-   * estado en memoria (ensureState hidrata una sola vez), así que lo traemos
-   * de la DB al conectarse. Sin esto, el nuevo jugador ve la sala pero el
-   * servidor lo rechaza con "No estás en la mesa".
-   */
   async ensureMember(meta: { roomId: string; memberId: string }) {
     if (!this.state) return;
     const known = this.state.members.some(
@@ -182,8 +329,11 @@ export default class MesaServer implements Party.Server {
     );
     if (known) return;
 
-    const members = await this.loadMembers(meta.roomId);
-    const row = members.find((m) => m.id === meta.memberId);
+    const loaded = await internal<{ members: MemberRow[] }>(this.room.env, {
+      action: "load_members",
+      roomId: meta.roomId,
+    });
+    const row = loaded.members.find((m) => m.id === meta.memberId);
     if (!row) {
       throw new EngineError("MEMBER_NOT_FOUND", "No estás en la mesa.");
     }
@@ -191,7 +341,7 @@ export default class MesaServer implements Party.Server {
   }
 
   async onConnect(conn: Party.Connection, ctx: Party.ConnectionContext) {
-    const secret = internalSecret(this.room.env);
+    const secret = roomTokenSecret(this.room.env);
     if (!secret) {
       this.sendError(
         conn,
@@ -229,6 +379,8 @@ export default class MesaServer implements Party.Server {
       return;
     }
 
+    this.kickDuplicateTabs(payload.memberId, conn);
+
     (conn as Party.Connection & { state?: ConnState }).state = {
       memberId: payload.memberId,
       guestId: payload.guestId,
@@ -243,6 +395,7 @@ export default class MesaServer implements Party.Server {
     conn.send(
       JSON.stringify({ type: "room:state", data: publicRoomState(this.state) }),
     );
+    this.sendPrivate(conn, payload.memberId);
     this.broadcastState();
   }
 
@@ -250,16 +403,34 @@ export default class MesaServer implements Party.Server {
     const memberId = (conn as Party.Connection & { state?: ConnState }).state
       ?.memberId;
     if (!memberId || !this.state) return;
-    this.state = reduce(this.state, {
-      type: "disconnect",
-      memberId,
-      now: Date.now(),
-    }).state;
+    if (this.state.phase === "finished") return;
+
+    for (const other of this.room.getConnections()) {
+      if (other.id === conn.id) continue;
+      const cs = (other as Party.Connection & { state?: ConnState }).state;
+      if (cs?.memberId === memberId) return;
+    }
+
+    try {
+      this.state = reduce(this.state, {
+        type: "disconnect",
+        memberId,
+        now: Date.now(),
+      }).state;
+    } catch (error) {
+      if (error instanceof EngineError && error.code === "ROOM_CLOSED") return;
+      throw error;
+    }
     this.broadcastState();
+    scheduleAlarm(this.room, this.state);
   }
 
   async onMessage(message: string, sender: Party.Connection) {
     if (!this.state) return;
+    if (typeof message === "string" && message.length > MAX_WS_MESSAGE_CHARS) {
+      this.sendError(sender, "VALIDATION", "Mensaje demasiado largo.");
+      return;
+    }
     const memberId = (sender as Party.Connection & { state?: ConnState }).state
       ?.memberId;
     if (!memberId) return;
@@ -323,6 +494,52 @@ export default class MesaServer implements Party.Server {
           }),
         );
         return;
+      } else if (msg.type === "room.set_mode") {
+        const mode = String(msg.mode) as "classic" | "impostor";
+        const clueChannel = String(
+          msg.clueChannel ?? "spoken",
+        ) as ClueChannel;
+        this.state = reduce(this.state, {
+          type: "set_mode",
+          memberId,
+          mode,
+          clueChannel,
+          now,
+        }).state;
+        // Igual que set_max_players: no bloquear el broadcast por Supabase.
+        void internal(this.room.env, {
+          action: "set_mode",
+          roomId: this.state.roomId,
+          mode: this.state.mode,
+          impostorConfig: this.state.impostorConfig
+            ? { clueChannel: this.state.impostorConfig.clueChannel }
+            : null,
+        }).catch((e) =>
+          console.error(
+            `[hh] level=error area=mesa code=PERSIST_MODE detail=${
+              e instanceof Error ? e.message : "error"
+            }`,
+          ),
+        );
+      } else if (msg.type === "room.set_max_players") {
+        this.state = reduce(this.state, {
+          type: "set_max_players",
+          memberId,
+          maxPlayers: Number(msg.maxPlayers),
+          now,
+        }).state;
+        // Persistencia en background: el broadcast no espera a Supabase.
+        void internal(this.room.env, {
+          action: "set_max_players",
+          roomId: this.state.roomId,
+          maxPlayers: this.state.maxPlayers,
+        }).catch((e) =>
+          console.error(
+            `[hh] level=error area=mesa code=PERSIST_MAX_PLAYERS detail=${
+              e instanceof Error ? e.message : "error"
+            }`,
+          ),
+        );
       } else if (msg.type === "room.select_game") {
         const gameSlug = String(msg.gameSlug) as MesaGameSlug;
         if (!MESA_GAME_SLUGS.includes(gameSlug)) {
@@ -334,45 +551,216 @@ export default class MesaServer implements Party.Server {
           gameSlug,
           now,
         }).state;
-      } else if (msg.type === "room.start") {
-        const gameSlug = String(
-          msg.gameSlug || this.state.selectedGame || "trivia_speed",
-        ) as MesaGameSlug;
-        if (!MESA_GAME_SLUGS.includes(gameSlug)) {
-          throw new EngineError("VALIDATION", "Juego inválido.");
+      } else if (msg.type === "impostor.start" || msg.type === "room.start") {
+        if (this.state.mode === "impostor") {
+          const living = this.state.members
+            .filter((m) => !m.leftAt && m.alive && !m.isGhost)
+            .map((m) => m.id);
+          const prepared = await internal<{
+            seed: string;
+            word: SecretWord;
+          }>(this.room.env, {
+            action: "prepare_impostor_word",
+            roomId: this.state.roomId,
+          });
+          const impostorId = pickImpostorMemberId(living);
+          const turnOrder = shuffleTurnOrder(living);
+          this.state = reduce(this.state, {
+            type: "start_impostor",
+            memberId,
+            impostorMemberId: impostorId,
+            secretWord: prepared.word,
+            turnOrder,
+            now,
+          }).state;
+          await internal(this.room.env, {
+            action: "set_status",
+            roomId: this.state.roomId,
+            status: "playing",
+            hostMemberId: this.state.hostMemberId,
+          });
+          this.sendPrivateAll();
+          scheduleAlarm(this.room, this.state);
+        } else {
+          const gameSlug = String(
+            msg.gameSlug || this.state.selectedGame || "trivia_speed",
+          ) as MesaGameSlug;
+          if (!MESA_GAME_SLUGS.includes(gameSlug)) {
+            throw new EngineError("VALIDATION", "Juego inválido.");
+          }
+          const prepared = await internal<PrepareRound>(this.room.env, {
+            action: "prepare_round",
+            roomId: this.state.roomId,
+            roundIndex: this.state.roundIndex + 1,
+            gameSlug,
+          });
+          this.privateItems = prepared.privateItems;
+          this.durationMs = prepared.durationMs;
+          this.state = reduce(this.state, {
+            type: "start",
+            memberId,
+            gameSlug,
+            seed: prepared.seed,
+            publicItems: prepared.publicItems,
+            durationMs: prepared.durationMs,
+            now,
+          }).state;
+          await internal(this.room.env, {
+            action: "set_status",
+            roomId: this.state.roomId,
+            status: "playing",
+            hostMemberId: this.state.hostMemberId,
+          });
+          scheduleAlarm(this.room, this.state);
         }
-        const prepared = await internal<PrepareRound>(this.room.env, {
-          action: "prepare_round",
-          roomId: this.state.roomId,
-          roundIndex: this.state.roundIndex + 1,
-          gameSlug,
-        });
-        this.privateItems = prepared.privateItems;
-        this.durationMs = prepared.durationMs;
+      } else if (msg.type === "party.start") {
+        const kind = String(msg.kind ?? "");
+        if (!isPartyKind(kind)) {
+          throw new EngineError("VALIDATION", "Juego party inválido.");
+        }
+        const actives = this.state.members.filter((m) => !m.leftAt);
+        let prenda: PrendaCard | null = null;
+        let seed = "";
+        let questions: PartyQuestion[] = [];
+        let consignas: ConsignaCard[] = [];
+
+        if (kind === "festejo") {
+          const prepared = await internal<{
+            seed: string;
+            consignas: ConsignaCard[];
+          }>(this.room.env, {
+            action: "prepare_consignas",
+            seed: undefined,
+            count: actives.length,
+          });
+          seed = prepared.seed;
+          consignas = prepared.consignas;
+          this.partyPrivate = new Map();
+        } else {
+          // Duelo: una pregunta por pareja (impares → duelo extra).
+          // Torre: ~3 vueltas de turnos, con techo para no vaciar el pool.
+          // Hinchada: postas (= techo del equipo largo) + 1 por desempate.
+          const questionCount =
+            kind === "torre"
+              ? Math.min(24, Math.max(6, actives.length * 3))
+              : kind === "hinchada"
+                ? Math.ceil(actives.length / 2) + 1
+                : Math.max(1, Math.ceil(actives.length / 2));
+          const prepared = await internal<PrepareRound>(this.room.env, {
+            action: "prepare_round",
+            roomId: this.state.roomId,
+            roundIndex: this.state.roundIndex + 1,
+            gameSlug: "trivia_speed",
+            count: questionCount,
+          });
+          seed = prepared.seed;
+          questions = prepared.publicItems as PartyQuestion[];
+          this.partyPrivate = new Map(
+            (prepared.privateItems as TriviaQuestion[]).map((q) => [q.id, q]),
+          );
+        }
+
+        if (this.state.prendaEnabled) {
+          const prep = await internal<{ prenda: PrendaCard | null }>(
+            this.room.env,
+            {
+              action: "prepare_prenda",
+              seed,
+              excludeIds: [...this.usedPrendaIds],
+            },
+          );
+          prenda = prep.prenda;
+          if (prenda) this.usedPrendaIds.add(prenda.id);
+        }
         this.state = reduce(this.state, {
-          type: "start",
+          type: "party_start",
           memberId,
-          gameSlug,
-          seed: prepared.seed,
-          publicItems: prepared.publicItems,
-          durationMs: prepared.durationMs,
+          kind,
+          seed,
+          questions,
+          consignas,
+          prenda,
           now,
         }).state;
-        await internal(this.room.env, {
+        void internal(this.room.env, {
           action: "set_status",
           roomId: this.state.roomId,
           status: "playing",
           hostMemberId: this.state.hostMemberId,
+        }).catch((e) =>
+          console.error(
+            `[hh] level=error area=mesa code=PERSIST_STATUS detail=${
+              e instanceof Error ? e.message : "error"
+            }`,
+          ),
+        );
+        scheduleAlarm(this.room, this.state);
+      } else if (msg.type === "party.bet") {
+        this.state = reduce(this.state, {
+          type: "party_bet",
+          memberId,
+          target: String(msg.target ?? ""),
+          now,
+        }).state;
+      } else if (msg.type === "party.vote") {
+        this.state = reduce(this.state, {
+          type: "party_vote",
+          memberId,
+          optionIndex: Number(msg.optionIndex),
+          now,
+        }).state;
+      } else if (msg.type === "party.confirm") {
+        const result = reduce(this.state, {
+          type: "party_confirm",
+          memberId,
+          now,
         });
-        this.room.storage.setAlarm(this.state.countdownEndsAt ?? now + 3000);
+        this.state = result.state;
+        await this.handleEffects(result.effects);
+        if (this.state.phase === "lobby") {
+          void internal(this.room.env, {
+            action: "set_status",
+            roomId: this.state.roomId,
+            status: "lobby",
+            hostMemberId: this.state.hostMemberId,
+          }).catch((e) =>
+            console.error(
+              `[hh] level=error area=mesa code=PERSIST_STATUS detail=${
+                e instanceof Error ? e.message : "error"
+              }`,
+            ),
+          );
+        }
+      } else if (msg.type === "room.set_prenda") {
+        this.state = reduce(this.state, {
+          type: "set_prenda_enabled",
+          memberId,
+          enabled: Boolean(msg.enabled),
+          now,
+        }).state;
+      } else if (msg.type === "party.answer") {
+        const itemId = String(msg.itemId ?? "");
+        const choiceIndex = Number(msg.choiceIndex);
+        const item = this.partyPrivate.get(itemId);
+        const correct =
+          !!item &&
+          Number.isInteger(choiceIndex) &&
+          choiceIndex === item.correctIndex;
+        const result = reduce(this.state, {
+          type: "party_answer",
+          memberId,
+          itemId,
+          choiceIndex,
+          correct,
+          now,
+        });
+        this.state = result.state;
+        await this.handleEffects(result.effects);
       } else if (msg.type === "round.answer") {
         if (!this.state.round) {
           throw new EngineError("PHASE_INVALID", "No hay ronda.");
         }
-        const answeredMs = Math.max(
-          0,
-          now - this.state.round.startedAt,
-        );
+        const answeredMs = Math.max(0, now - this.state.round.startedAt);
         const rawScore = scoreAnswer(
           this.state.round.gameSlug,
           this.privateItems,
@@ -389,24 +777,73 @@ export default class MesaServer implements Party.Server {
         });
         this.state = result.state;
         await this.handleEffects(result.effects);
+      } else if (msg.type === "impostor.submit_clue") {
+        const result = reduce(this.state, {
+          type: "submit_clue",
+          memberId,
+          text: String(msg.text ?? ""),
+          now,
+        });
+        this.state = result.state;
+      } else if (msg.type === "impostor.advance_turn") {
+        const result = reduce(this.state, {
+          type: "advance_turn",
+          memberId,
+          now,
+        });
+        this.state = result.state;
+      } else if (msg.type === "impostor.vote" || msg.type === "topo.vote") {
+        const targetRaw = String(msg.target ?? msg.targetMemberId ?? "");
+        const target = targetRaw === "SKIP" ? ("SKIP" as const) : targetRaw;
+        const result = reduce(this.state, {
+          type: "vote",
+          memberId,
+          target,
+          now,
+        });
+        this.state = result.state;
+        await this.handleEffects(result.effects);
+        if (this.state.lastVoteResult) {
+          this.room.broadcast(
+            JSON.stringify({
+              type: "impostor:vote_result",
+              data: this.state.lastVoteResult,
+            }),
+          );
+        }
+      } else if (msg.type === "impostor.final_guess") {
+        const result = reduce(this.state, {
+          type: "final_guess",
+          memberId,
+          guess: String(msg.guess ?? ""),
+          now,
+        });
+        this.state = result.state;
+        await this.handleEffects(result.effects);
       } else {
         this.sendError(sender, "VALIDATION", "Intent desconocido.");
         return;
       }
       this.broadcastState();
+      if (this.state) {
+        this.sendFestejoPrivate();
+        scheduleAlarm(this.room, this.state);
+      }
     } catch (e) {
       if (e instanceof EngineError) {
         this.sendError(sender, e.code, e.message);
       } else {
-        console.error(e);
+        console.error(
+          `[hh] level=error area=mesa code=UNHANDLED detail=${
+            e instanceof Error ? e.message : "error"
+          }`,
+        );
         this.sendError(sender, "VALIDATION", "No se pudo procesar.");
       }
     }
   }
 
-  async handleEffects(
-    effects: ReturnType<typeof reduce>["effects"],
-  ) {
+  async handleEffects(effects: ReturnType<typeof reduce>["effects"]) {
     for (const effect of effects) {
       if (effect.type === "round_persisted" && this.state) {
         await internal(this.room.env, {
@@ -421,28 +858,83 @@ export default class MesaServer implements Party.Server {
           results: effect.results,
         });
         this.privateItems = [];
-        if (this.state.resultsEndsAt) {
-          this.room.storage.setAlarm(this.state.resultsEndsAt);
+      } else if (effect.type === "party_persisted" && this.state) {
+        this.partyPrivate = new Map();
+        try {
+          await internal(this.room.env, {
+            action: "persist_round",
+            roomId: this.state.roomId,
+            roundIndex: effect.roundIndex,
+            gameSlug: `party_${effect.kind}`,
+            seed: effect.seed,
+            contentSnapshot: [],
+            startedAt: new Date(effect.startedAt).toISOString(),
+            endedAt: new Date().toISOString(),
+            results: effect.results,
+          });
+        } catch (e) {
+          console.error(
+            `[hh] level=error area=mesa code=PARTY_PERSIST kind=${effect.kind} detail=${
+              e instanceof Error ? e.message : "error"
+            }`,
+          );
         }
+      } else if (effect.type === "vote_persisted" && this.state) {
+        await internal(this.room.env, {
+          action: "persist_impostor_vote",
+          roomId: this.state.roomId,
+          afterRoundIndex: effect.afterRoundIndex,
+          votes: effect.votes,
+          ejectedMemberId: effect.ejectedMemberId,
+          ejectedWasImpostor: effect.ejectedWasImpostor,
+        });
+      } else if (effect.type === "match_finished" && this.state) {
+        await internal(this.room.env, {
+          action: "set_status",
+          roomId: this.state.roomId,
+          status: "finished",
+          closedAt: new Date().toISOString(),
+          hostMemberId: this.state.hostMemberId,
+        });
       }
     }
+    if (this.state) scheduleAlarm(this.room, this.state);
   }
 
   async onAlarm() {
     if (!this.state) return;
     const now = Date.now();
+    const prevPhase = this.state.phase;
     const result = reduce(this.state, { type: "tick", now });
     this.state = result.state;
     await this.handleEffects(result.effects);
-    this.broadcastState();
-    if (this.state.phase === "countdown" && this.state.countdownEndsAt) {
-      this.room.storage.setAlarm(this.state.countdownEndsAt);
-    } else if (this.state.phase === "playing" && this.state.round) {
-      this.room.storage.setAlarm(this.state.round.endsAt);
-    } else if (this.state.phase === "round_results" && this.state.resultsEndsAt) {
-      this.room.storage.setAlarm(this.state.resultsEndsAt);
-    } else if (this.state.emptySince) {
-      this.room.storage.setAlarm(this.state.emptySince + 10 * 60 * 1000);
+
+    if (prevPhase === "role_reveal" && this.state.phase === "clue_turns") {
+      this.sendPrivateAll();
     }
+    this.sendFestejoPrivate();
+    if (this.state.phase === "finished" && this.state.factionWinner) {
+      this.room.broadcast(
+        JSON.stringify({
+          type: "impostor:finished",
+          data: {
+            factionWinner: this.state.factionWinner,
+            secretWord: this.state.secretWord?.word ?? null,
+            members: publicRoomState(this.state).members,
+          },
+        }),
+      );
+    }
+    if (this.state.phase === "lobby" && prevPhase !== "lobby") {
+      await internal(this.room.env, {
+        action: "set_status",
+        roomId: this.state.roomId,
+        status: "lobby",
+        hostMemberId: this.state.hostMemberId,
+      });
+    }
+
+    this.broadcastState();
+    scheduleAlarm(this.room, this.state);
   }
 }

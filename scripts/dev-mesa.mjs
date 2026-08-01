@@ -1,6 +1,7 @@
 /**
- * Levanta Next (:3000) + PartyKit (:1999) juntos, fallando si los puertos
- * están ocupados (evita el salto silencioso a 3001/3002 que rompe mesas).
+ * Dev completo (`npm run dev`): Next (:3000) + PartyKit (:1999).
+ * Cubre Solo, mesas, Impostor y el resto. Falla si los puertos están
+ * ocupados (evita el salto silencioso a 3001/3002 que rompe mesas).
  */
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";

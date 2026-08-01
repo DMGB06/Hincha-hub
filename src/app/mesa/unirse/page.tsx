@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/client-api";
+import { usePreferredNick } from "@/hooks/usePreferredNick";
 import { saveMesaSession } from "@/lib/mesa-session";
 
 type JoinRes = {
@@ -15,8 +16,8 @@ type JoinRes = {
 
 export default function MesaUnirsePage() {
   const router = useRouter();
+  const { nick, setNick, fromAccount } = usePreferredNick();
   const [code, setCode] = useState("");
-  const [nick, setNick] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -48,7 +49,7 @@ export default function MesaUnirsePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-8 md:max-w-lg">
       <Link href="/" className="mb-8 text-sm text-[var(--hh-muted)]">
         ← Volver
       </Link>
@@ -79,6 +80,11 @@ export default function MesaUnirsePage() {
             autoComplete="nickname"
           />
         </label>
+        {fromAccount ? (
+          <p className="text-xs text-[var(--hh-muted)]">
+            Usamos tu usuario de la cuenta; podés cambiarlo solo para esta mesa.
+          </p>
+        ) : null}
         {error && <p className="text-sm text-[var(--hh-danger)]">{error}</p>}
         <button type="submit" className="hh-btn-primary w-full" disabled={loading}>
           {loading ? "Entrando…" : "Entrar a la mesa"}

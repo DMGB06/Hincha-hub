@@ -25,7 +25,7 @@ export default function MesaCodePage() {
 
   if (missing || !stored) {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-md items-center px-5">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md items-center px-5 md:max-w-2xl">
         <p className="text-[var(--hh-muted)]">
           {missing ? "Redirigiendo…" : "Entrando a la mesa…"}
         </p>

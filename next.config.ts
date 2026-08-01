@@ -1,19 +1,16 @@
 import type { NextConfig } from "next";
+import { securityHeaderList } from "./src/server/security-headers";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Oculta el botón "N" / badge de issues de Next en desarrollo (solo visual;
+  // el overlay de errores de compilación sigue funcionando).
+  devIndicators: false,
   async headers() {
     return [
       {
         source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-        ],
+        headers: securityHeaderList(),
       },
     ];
   },

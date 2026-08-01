@@ -6,7 +6,7 @@ import { SoloPlay } from "@/components/solo/SoloPlay";
 
 export default function SoloDailyPage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-8 pt-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-8 pt-8 md:max-w-3xl md:px-8">
       <div className="mb-8 flex items-center justify-between gap-3">
         <Link
           href="/solo"

@@ -5,6 +5,7 @@ export type EitherOrItem = {
   optionB: string;
   correct: "A" | "B";
   factNote?: string;
+  difficulty?: "facil" | "medio" | "dificil";
 };
 
 export type PublicEitherOrItem = {

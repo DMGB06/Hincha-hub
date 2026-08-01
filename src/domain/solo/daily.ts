@@ -1,5 +1,28 @@
+import { seededShuffle } from "@/domain/games/shuffle";
+
 const DAILY_TZ = "America/Bogota";
-const GAME_ROTATION = ["trivia_speed", "either_or"] as const;
+export const GAME_ROTATION = [
+  "trivia_speed",
+  "either_or",
+  "club_dna",
+  "mito_verdad",
+  "detective_cifras",
+  "fut_anagrama",
+  "apodos_cruzados",
+  "doble_condicion",
+  "mas_menos",
+  "memoria_flash",
+  "quien_soy",
+  "cadena_tactica",
+  "camiseta_codigo",
+  "cambio_dt",
+  "rankea_racha",
+  "decada_loca",
+  "var_mental",
+  "juez_linea",
+  "ataja_penal",
+  "golazo_exacto",
+] as const;
 
 export type DailyGameSlug = (typeof GAME_ROTATION)[number];
 
@@ -31,9 +54,39 @@ export function dailySeedHash(challengeDate: string, gameSlug: string): string {
   return fnv1aHex(`${challengeDate}:${gameSlug}`);
 }
 
+/** Época fija del proyecto para numerar los días del ciclo daily. */
+const DAILY_EPOCH = "2026-01-01";
+
+function utcMsOf(date: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+/** Días civiles transcurridos desde la época (puede ser negativo). */
+function dayNumber(challengeDate: string): number {
+  return Math.round((utcMsOf(challengeDate) - utcMsOf(DAILY_EPOCH)) / 86_400_000);
+}
+
+/** Orden de juegos del ciclo `cycle`: permutación determinista de la rotación. */
+function cycleOrder(cycle: number): DailyGameSlug[] {
+  return seededShuffle([...GAME_ROTATION], `daily-cycle:${cycle}`);
+}
+
+/**
+ * Daily en ciclo garantizado: en cada ventana de N días (alineada a la época)
+ * salen los N juegos exactamente una vez, con orden distinto por ciclo.
+ * Además, si el primer juego de un ciclo coincide con el último del anterior,
+ * se permuta con el segundo para no repetir juego en días consecutivos.
+ */
 export function pickDailyGame(challengeDate: string): DailyGameSlug {
-  const h = Number.parseInt(fnv1aHex(`game:${challengeDate}`), 16);
-  return GAME_ROTATION[h % GAME_ROTATION.length];
+  const n = GAME_ROTATION.length;
+  const day = dayNumber(challengeDate);
+  const cycle = Math.floor(day / n);
+  const order = cycleOrder(cycle);
+  if (n > 2 && order[0] === cycleOrder(cycle - 1)[n - 1]) {
+    [order[0], order[1]] = [order[1], order[0]];
+  }
+  return order[((day % n) + n) % n];
 }
 
 /** Elige `count` índices únicos de un pool usando seed */

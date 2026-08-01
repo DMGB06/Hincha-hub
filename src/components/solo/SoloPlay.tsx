@@ -2,22 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { GAME_QUESTIONS, type AnswerInput } from "@/components/solo/games";
+import { SoloIntro } from "@/components/solo/SoloIntro";
+import type { Difficulty } from "@/domain/solo/difficulty";
 import { api } from "@/lib/client-api";
 
-type TriviaItem = { id: string; prompt: string; choices: string[] };
-type EitherItem = {
-  id: string;
-  prompt: string;
-  optionA: string;
-  optionB: string;
-};
-type ClubDnaItem = {
-  id: string;
-  names: string[];
-  puzzleType: "who_out" | "what_links";
-};
-
-type PlayItem = TriviaItem | EitherItem | ClubDnaItem;
+type PlayItem = { id: string };
 
 type StartPayload = {
   sessionId: string;
@@ -26,46 +16,30 @@ type StartPayload = {
   items: PlayItem[];
 };
 
-type Answer = {
-  itemId: string;
-  choiceIndex?: number;
-  choice?: "A" | "B";
-  answerText?: string;
-};
-
 type SoloPlayProps = {
   mode: "practice" | "daily";
   gameSlug?: string;
 };
 
-function isTriviaItem(item: PlayItem): item is TriviaItem {
-  return "choices" in item;
-}
-function isEitherItem(item: PlayItem): item is EitherItem {
-  return "optionA" in item;
-}
-function isClubDnaItem(item: PlayItem): item is ClubDnaItem {
-  return "names" in item && "puzzleType" in item;
-}
-
 export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  // En daily el juego del día se conoce recién al consultar la API.
+  const [dailySlug, setDailySlug] = useState<string | null>(null);
   const [session, setSession] = useState<StartPayload | null>(null);
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Answer[]>([]);
-  const [clubDraft, setClubDraft] = useState("");
+  const [answers, setAnswers] = useState<AnswerInput[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
-  const answersRef = useRef<Answer[]>([]);
+  const answersRef = useRef<AnswerInput[]>([]);
 
   useEffect(() => {
     answersRef.current = answers;
   }, [answers]);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (difficulty: Difficulty = "medio") => {
     try {
       setLoading(true);
       setError(null);
@@ -74,12 +48,11 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
           ? await api<StartPayload>("/api/solo/daily/start", { method: "POST" })
           : await api<StartPayload>("/api/solo/practice/start", {
               method: "POST",
-              body: JSON.stringify({ gameSlug }),
+              body: JSON.stringify({ gameSlug, difficulty }),
             });
       setSession(data);
       setIndex(0);
       setAnswers([]);
-      setClubDraft("");
       submittingRef.current = false;
       setSubmitting(false);
     } catch (e) {
@@ -89,9 +62,23 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
     }
   }, [mode, gameSlug]);
 
+  // Solo averigua qué juego toca hoy para mostrar la intro (no arranca la partida).
   useEffect(() => {
-    void start();
-  }, [start]);
+    if (mode !== "daily") return;
+    let cancelled = false;
+    api<{ gameSlug: string }>("/api/solo/daily")
+      .then((d) => {
+        if (!cancelled) setDailySlug(d.gameSlug);
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "No se pudo cargar el daily");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mode]);
 
   useEffect(() => {
     if (!session) return;
@@ -105,7 +92,7 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
   }, [session, now]);
 
   const submit = useCallback(
-    async (finalAnswers: Answer[]) => {
+    async (finalAnswers: AnswerInput[]) => {
       if (!session || submittingRef.current) return;
       submittingRef.current = true;
       setSubmitting(true);
@@ -115,6 +102,8 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
           durationMs: number;
           breakdown: { correct: number; total: number };
           showSaveCta: boolean;
+          profileActive: boolean;
+          profileAlias: string | null;
           mode: string;
           gameSlug: string;
           bestScoreToday: number | null;
@@ -141,12 +130,11 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
     void submit(answersRef.current);
   }, [remainingMs, session, submit]);
 
-  function pickTrivia(choiceIndex: number) {
+  function pushAnswer(answer: AnswerInput) {
     if (!session) return;
-    const item = session.items[index] as TriviaItem;
     const nextAnswers = [
-      ...answers.filter((a) => a.itemId !== item.id),
-      { itemId: item.id, choiceIndex },
+      ...answers.filter((a) => a.itemId !== answer.itemId),
+      answer,
     ];
     setAnswers(nextAnswers);
     if (index + 1 >= session.items.length) {
@@ -154,36 +142,6 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
     } else {
       setIndex((i) => i + 1);
     }
-  }
-
-  function pickEither(choice: "A" | "B") {
-    if (!session) return;
-    const item = session.items[index] as EitherItem;
-    const nextAnswers = [
-      ...answers.filter((a) => a.itemId !== item.id),
-      { itemId: item.id, choice },
-    ];
-    setAnswers(nextAnswers);
-    if (index + 1 >= session.items.length) {
-      void submit(nextAnswers);
-    } else {
-      setIndex((i) => i + 1);
-    }
-  }
-
-  function submitClubDna() {
-    if (!session) return;
-    const item = session.items[index] as ClubDnaItem;
-    const nextAnswers = [
-      ...answers.filter((a) => a.itemId !== item.id),
-      { itemId: item.id, answerText: clubDraft },
-    ];
-    setAnswers(nextAnswers);
-    void submit(nextAnswers);
-  }
-
-  if (loading) {
-    return <p className="text-[var(--hh-muted)]">Preparando partida…</p>;
   }
 
   if (error && !session) {
@@ -197,13 +155,28 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
     );
   }
 
-  if (!session) return null;
+  // Intro con explicación y ejemplo; el timer arranca al tocar ¡Jugar!.
+  if (!session) {
+    const introSlug = mode === "daily" ? dailySlug : gameSlug;
+    if (!introSlug) {
+      return <p className="text-[var(--hh-muted)]">Preparando partida…</p>;
+    }
+    return (
+      <SoloIntro
+        slug={introSlug}
+        mode={mode}
+        starting={loading}
+        onStart={(difficulty) => void start(difficulty)}
+      />
+    );
+  }
 
   const item = session.items[index];
   const secs = Math.ceil(remainingMs / 1000);
+  const Question = GAME_QUESTIONS[session.gameSlug];
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full space-y-6 md:max-w-lg">
       <div className="flex items-center justify-between text-sm text-[var(--hh-muted)]">
         <span className="hh-font-mono text-lg text-[var(--hh-warm)]">
           {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}
@@ -215,74 +188,16 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
 
       {error ? <p className="text-sm text-[var(--hh-danger)]">{error}</p> : null}
 
-      {isClubDnaItem(item) ? (
-        <>
-          <h2 className="text-xl font-semibold text-[var(--hh-text)]">
-            {item.puzzleType === "who_out" ? "¿Quién sobra?" : "¿Qué los une?"}
-          </h2>
-          <ul className="space-y-2">
-            {item.names.map((n) => (
-              <li key={n} className="rounded-xl bg-[var(--hh-surface)] px-4 py-3">
-                {n}
-              </li>
-            ))}
-          </ul>
-          <input
-            className="w-full rounded-xl border border-[var(--hh-line)] bg-[var(--hh-surface)] px-4 py-3"
-            value={clubDraft}
-            onChange={(e) => setClubDraft(e.target.value)}
-            placeholder="Escribí tu respuesta"
-          />
-          <button
-            type="button"
-            className="hh-btn-primary w-full"
-            disabled={submitting || !clubDraft.trim()}
-            onClick={submitClubDna}
-          >
-            Enviar
-          </button>
-        </>
-      ) : (
-        <>
-          <h2 className="text-xl font-semibold leading-snug text-[var(--hh-text)]">
-            {"prompt" in item ? item.prompt : ""}
-          </h2>
-          <div className="flex flex-col gap-3">
-            {isTriviaItem(item)
-              ? item.choices.map((choice, i) => (
-                  <button
-                    key={`${item.id}-${i}`}
-                    type="button"
-                    className="hh-btn-secondary"
-                    disabled={submitting}
-                    onClick={() => pickTrivia(i)}
-                  >
-                    {choice}
-                  </button>
-                ))
-              : isEitherItem(item) ? (
-                  <>
-                    <button
-                      type="button"
-                      className="hh-btn-secondary"
-                      disabled={submitting}
-                      onClick={() => pickEither("A")}
-                    >
-                      {item.optionA}
-                    </button>
-                    <button
-                      type="button"
-                      className="hh-btn-secondary"
-                      disabled={submitting}
-                      onClick={() => pickEither("B")}
-                    >
-                      {item.optionB}
-                    </button>
-                  </>
-                ) : null}
-          </div>
-        </>
-      )}
+      {Question && item ? (
+        // key=item.id remonta el componente por ítem: su estado interno
+        // (texto, slider, pistas, fase de memorización) arranca de cero.
+        <Question
+          key={item.id}
+          item={item}
+          submitting={submitting}
+          onAnswer={pushAnswer}
+        />
+      ) : null}
 
       {submitting ? (
         <p className="text-sm text-[var(--hh-muted)]">Calculando score…</p>

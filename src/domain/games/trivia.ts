@@ -3,6 +3,7 @@ export type TriviaQuestion = {
   prompt: string;
   choices: [string, string, string, string];
   correctIndex: 0 | 1 | 2 | 3;
+  difficulty?: "facil" | "medio" | "dificil";
 };
 
 export type PublicTriviaItem = {

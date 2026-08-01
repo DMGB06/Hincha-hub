@@ -1,0 +1,34 @@
+{
+  "viewBox": "0 0 1024 1024",
+  "poseDefault": "front_idle_ball_side",
+  "layers": [
+    { "id": "shadow_ground", "z": 1 },
+    { "id": "hair_back", "z": 2, "tintGroup": "hairFill" },
+    { "id": "body_skin", "z": 3, "tintGroup": "skin" },
+    { "id": "socks", "z": 4, "tintGroup": "secondary" },
+    { "id": "shoes", "z": 5 },
+    { "id": "shorts", "z": 6, "tintGroup": "secondary" },
+    {
+      "id": "jersey",
+      "z": 7,
+      "tintGroups": ["primary", "secondary", "trim"]
+    },
+    { "id": "jersey_number", "z": 8, "tintGroup": "secondary" },
+    { "id": "face_base", "z": 9, "tintGroup": "skin" },
+    { "id": "eyes", "z": 10 },
+    { "id": "brows", "z": 11 },
+    { "id": "mouth", "z": 12 },
+    { "id": "hair_front", "z": 13, "tintGroup": "hairFill" },
+    {
+      "id": "ball",
+      "z": 14,
+      "tintGroups": ["ballPrimary", "ballSecondary"]
+    },
+    { "id": "glasses", "z": 15 },
+    { "id": "earrings", "z": 16 },
+    { "id": "wrists", "z": 17, "tintGroup": "primary" },
+    { "id": "gloves", "z": 18 },
+    { "id": "headband", "z": 19, "tintGroup": "primary" },
+    { "id": "hat", "z": 20 }
+  ]
+}

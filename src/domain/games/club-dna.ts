@@ -4,6 +4,7 @@ export type ClubDnaPuzzle = {
   puzzleType: "who_out" | "what_links";
   answer: string;
   acceptedAliases: string[];
+  difficulty?: "facil" | "medio" | "dificil";
 };
 
 export type PublicClubDna = {

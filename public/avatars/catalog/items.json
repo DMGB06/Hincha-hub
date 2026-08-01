@@ -1,0 +1,527 @@
+{
+  "schema": 1,
+  "note": "AV3 catalog — data-driven; new item = assets + entry here",
+  "items": [
+    {
+      "id": "hair_01",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_01/back.svg",
+        "hair_front": "/avatars/hair/hair_01/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "short"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "hair_02",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_02/back.svg",
+        "hair_front": "/avatars/hair/hair_02/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "spiky"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "hair_03",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_03/back.svg",
+        "hair_front": "/avatars/hair/hair_03/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "fluffy"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "hair_04",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_04/back.svg",
+        "hair_front": "/avatars/hair/hair_04/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "sweep"
+      ],
+      "enabled": true,
+      "minLevel": 3
+    },
+    {
+      "id": "hair_05",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_05/back.svg",
+        "hair_front": "/avatars/hair/hair_05/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "bowl"
+      ],
+      "enabled": true,
+      "minLevel": 3
+    },
+    {
+      "id": "hair_06",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_06/back.svg",
+        "hair_front": "/avatars/hair/hair_06/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "afro"
+      ],
+      "enabled": true,
+      "minLevel": 3
+    },
+    {
+      "id": "hair_07",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_07/back.svg",
+        "hair_front": "/avatars/hair/hair_07/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "mohawk"
+      ],
+      "enabled": true,
+      "minLevel": 5
+    },
+    {
+      "id": "hair_08",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_08/back.svg",
+        "hair_front": "/avatars/hair/hair_08/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "long"
+      ],
+      "enabled": true,
+      "minLevel": 3
+    },
+    {
+      "id": "hair_09",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_09/back.svg",
+        "hair_front": "/avatars/hair/hair_09/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "fringe"
+      ],
+      "enabled": true,
+      "minLevel": 3
+    },
+    {
+      "id": "hair_10",
+      "slot": "hair",
+      "zParts": [
+        "hair_back",
+        "hair_front"
+      ],
+      "assets": {
+        "hair_back": "/avatars/hair/hair_10/back.svg",
+        "hair_front": "/avatars/hair/hair_10/front.svg"
+      },
+      "tintGroup": "hairFill",
+      "tags": [
+        "wavy"
+      ],
+      "enabled": true,
+      "minLevel": 3
+    },
+    {
+      "id": "eye_01",
+      "slot": "eyes",
+      "zParts": [
+        "eyes"
+      ],
+      "assets": {
+        "eyes": "/avatars/eyes/eye_01.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "eye_02",
+      "slot": "eyes",
+      "zParts": [
+        "eyes"
+      ],
+      "assets": {
+        "eyes": "/avatars/eyes/eye_02.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "eye_03",
+      "slot": "eyes",
+      "zParts": [
+        "eyes"
+      ],
+      "assets": {
+        "eyes": "/avatars/eyes/eye_03.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "eye_04",
+      "slot": "eyes",
+      "zParts": [
+        "eyes"
+      ],
+      "assets": {
+        "eyes": "/avatars/eyes/eye_04.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "brow_01",
+      "slot": "brows",
+      "zParts": [
+        "brows"
+      ],
+      "assets": {
+        "brows": "/avatars/brows/brow_01.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "brow_02",
+      "slot": "brows",
+      "zParts": [
+        "brows"
+      ],
+      "assets": {
+        "brows": "/avatars/brows/brow_02.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "mouth_smile",
+      "slot": "mouth",
+      "zParts": [
+        "mouth"
+      ],
+      "assets": {
+        "mouth": "/avatars/mouths/mouth_smile.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "mouth_neutral",
+      "slot": "mouth",
+      "zParts": [
+        "mouth"
+      ],
+      "assets": {
+        "mouth": "/avatars/mouths/mouth_neutral.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "jersey_tee",
+      "slot": "jersey",
+      "zParts": [
+        "jersey"
+      ],
+      "assets": {
+        "jersey": "/avatars/kits/jersey_tee.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "jersey_tank",
+      "slot": "jersey",
+      "zParts": [
+        "jersey"
+      ],
+      "assets": {
+        "jersey": "/avatars/kits/jersey_tank.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "jersey_long",
+      "slot": "jersey",
+      "zParts": [
+        "jersey"
+      ],
+      "assets": {
+        "jersey": "/avatars/kits/jersey_long.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "shorts_classic",
+      "slot": "shorts",
+      "zParts": [
+        "shorts"
+      ],
+      "assets": {
+        "shorts": "/avatars/kits/shorts_classic.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "shorts_stripe",
+      "slot": "shorts",
+      "zParts": [
+        "shorts"
+      ],
+      "assets": {
+        "shorts": "/avatars/kits/shorts_stripe.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "socks_long",
+      "slot": "socks",
+      "zParts": [
+        "socks"
+      ],
+      "assets": {
+        "socks": "/avatars/kits/socks_long.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "shoe_01",
+      "slot": "shoes",
+      "zParts": [
+        "shoes"
+      ],
+      "assets": {
+        "shoes": "/avatars/kits/shoe_01.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "shoe_02",
+      "slot": "shoes",
+      "zParts": [
+        "shoes"
+      ],
+      "assets": {
+        "shoes": "/avatars/kits/shoe_02.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "shoe_03",
+      "slot": "shoes",
+      "zParts": [
+        "shoes"
+      ],
+      "assets": {
+        "shoes": "/avatars/kits/shoe_03.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "ball_classic",
+      "slot": "ball",
+      "zParts": [
+        "ball"
+      ],
+      "assets": {
+        "ball": "/avatars/balls/ball_classic.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "ball_panel",
+      "slot": "ball",
+      "zParts": [
+        "ball"
+      ],
+      "assets": {
+        "ball": "/avatars/balls/ball_panel.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "ball_star",
+      "slot": "ball",
+      "zParts": [
+        "ball"
+      ],
+      "assets": {
+        "ball": "/avatars/balls/ball_star.svg"
+      },
+      "enabled": true,
+      "medalKey": "score_1000"
+    },
+    {
+      "id": "ball_ring",
+      "slot": "ball",
+      "zParts": [
+        "ball"
+      ],
+      "assets": {
+        "ball": "/avatars/balls/ball_ring.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "ball_tri",
+      "slot": "ball",
+      "zParts": [
+        "ball"
+      ],
+      "assets": {
+        "ball": "/avatars/balls/ball_tri.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "hat_cap",
+      "slot": "hat",
+      "zParts": [
+        "hat"
+      ],
+      "assets": {
+        "hat": "/avatars/accessories/hats/hat_cap.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "hat_beanie",
+      "slot": "hat",
+      "zParts": [
+        "hat"
+      ],
+      "assets": {
+        "hat": "/avatars/accessories/hats/hat_beanie.svg"
+      },
+      "enabled": true,
+      "minDailyStreak": 3
+    },
+    {
+      "id": "glasses_round",
+      "slot": "glasses",
+      "zParts": [
+        "glasses"
+      ],
+      "assets": {
+        "glasses": "/avatars/accessories/glasses/glasses_round.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "glasses_square",
+      "slot": "glasses",
+      "zParts": [
+        "glasses"
+      ],
+      "assets": {
+        "glasses": "/avatars/accessories/glasses/glasses_square.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "headband_01",
+      "slot": "headband",
+      "zParts": [
+        "headband"
+      ],
+      "assets": {
+        "headband": "/avatars/accessories/headbands/headband_01.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "earrings_01",
+      "slot": "earrings",
+      "zParts": [
+        "earrings"
+      ],
+      "assets": {
+        "earrings": "/avatars/accessories/earrings/earrings_01.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "wrist_band",
+      "slot": "wrists",
+      "zParts": [
+        "wrists"
+      ],
+      "assets": {
+        "wrists": "/avatars/accessories/wrists/wrist_band.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "wrist_tape",
+      "slot": "wrists",
+      "zParts": [
+        "wrists"
+      ],
+      "assets": {
+        "wrists": "/avatars/accessories/wrists/wrist_tape.svg"
+      },
+      "enabled": true
+    },
+    {
+      "id": "gloves_gk",
+      "slot": "gloves",
+      "zParts": [
+        "gloves"
+      ],
+      "assets": {
+        "gloves": "/avatars/accessories/gloves/gloves_gk.svg"
+      },
+      "enabled": true,
+      "minLevel": 5
+    }
+  ]
+}

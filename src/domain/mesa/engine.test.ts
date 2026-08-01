@@ -72,6 +72,104 @@ describe("room engine", () => {
     ).toThrowError(/llena/i);
   });
 
+  it("host cambia el tamaño de mesa y el join respeta el nuevo límite", () => {
+    let s = roomWithTwo();
+    expect(s.maxPlayers).toBe(8);
+
+    s = reduce(s, {
+      type: "set_max_players",
+      memberId: "m1",
+      maxPlayers: 2,
+      now: 3000,
+    }).state;
+    expect(s.maxPlayers).toBe(2);
+    expect(publicRoomState(s).maxPlayers).toBe(2);
+
+    expect(() =>
+      reduce(s, {
+        type: "join",
+        memberId: "m3",
+        guestId: "g3",
+        nick: "Tercero",
+        now: 4000,
+      }),
+    ).toThrowError(/llena/i);
+  });
+
+  it("set_max_players: rechaza no-host, rango inválido y menos sillas que sentados", () => {
+    const s = roomWithTwo();
+
+    expect(() =>
+      reduce(s, {
+        type: "set_max_players",
+        memberId: "m2",
+        maxPlayers: 6,
+        now: 3000,
+      }),
+    ).toThrowError(/host/i);
+
+    expect(() =>
+      reduce(s, {
+        type: "set_max_players",
+        memberId: "m1",
+        maxPlayers: 1,
+        now: 3000,
+      }),
+    ).toThrowError(/tamaño/i);
+    expect(() =>
+      reduce(s, {
+        type: "set_max_players",
+        memberId: "m1",
+        maxPlayers: 9,
+        now: 3000,
+      }),
+    ).toThrowError(/tamaño/i);
+
+    let s3 = createEmptyRoom({ roomId: "r2", code: "GOL-CCCC" });
+    for (const [id, nick] of [
+      ["a", "A"],
+      ["b", "B"],
+      ["c", "C"],
+    ] as const) {
+      s3 = reduce(s3, {
+        type: "join",
+        memberId: id,
+        guestId: `g${id}`,
+        nick,
+        now: 1,
+      }).state;
+    }
+    expect(() =>
+      reduce(s3, {
+        type: "set_max_players",
+        memberId: "a",
+        maxPlayers: 2,
+        now: 2,
+      }),
+    ).toThrowError(/sentados/i);
+  });
+
+  it("set_max_players: solo en lobby", () => {
+    let s = roomWithTwo();
+    s = reduce(s, {
+      type: "start",
+      memberId: "m1",
+      gameSlug: "trivia_speed",
+      seed: "seed",
+      publicItems: [{ id: "1" }],
+      durationMs: 10_000,
+      now: 5000,
+    }).state;
+    expect(() =>
+      reduce(s, {
+        type: "set_max_players",
+        memberId: "m1",
+        maxPlayers: 6,
+        now: 6000,
+      }),
+    ).toThrowError(/lobby/i);
+  });
+
   it("host inicia countdown → playing → results con 5/3", () => {
     let s = roomWithTwo();
     s = reduce(s, {

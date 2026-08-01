@@ -4,20 +4,15 @@ import Link from "next/link";
 import { use } from "react";
 import { SiteFooter } from "@/components/legal/SiteFooter";
 import { SoloPlay } from "@/components/solo/SoloPlay";
+import { gameLabel } from "@/lib/profile-ui";
 
 type Props = { params: Promise<{ game: string }> };
 
 export default function SoloGamePage({ params }: Props) {
   const { game } = use(params);
-  const title =
-    game === "either_or"
-      ? "Este o Aquel"
-      : game === "trivia_speed"
-        ? "Trivia Speed"
-        : game;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-8 pt-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-8 pt-8 md:max-w-3xl md:px-8">
       <div className="mb-8 flex items-center justify-between gap-3">
         <Link
           href="/solo"
@@ -26,7 +21,7 @@ export default function SoloGamePage({ params }: Props) {
           ← Catálogo
         </Link>
         <span className="hh-font-display text-sm tracking-wide text-[var(--hh-warm)]">
-          {title}
+          {gameLabel(game)}
         </span>
       </div>
 

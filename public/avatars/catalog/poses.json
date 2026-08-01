@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "poses": [
+    {
+      "id": "front_idle_ball_side",
+      "label": "Frente con balón al costado",
+      "sockets": {
+        "head": { "x": 512, "y": 280 },
+        "neck": { "x": 512, "y": 360 },
+        "hand_r": { "x": 620, "y": 640, "rot": 0 },
+        "feet": { "x": 512, "y": 920 }
+      }
+    }
+  ]
+}

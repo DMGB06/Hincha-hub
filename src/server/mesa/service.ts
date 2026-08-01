@@ -54,9 +54,12 @@ export async function joinRoom(
     throw new ApiError("ROOM_PLAYING", "La mesa ya está jugando.", 409);
   }
 
-  const count = await roomsStore.countActiveMembers(room.id);
-  if (count >= room.maxPlayers) {
-    throw new ApiError("ROOM_FULL", "La mesa está llena.", 409);
+  const existing = await roomsStore.findActiveMemberByGuest(room.id, guestId);
+  if (!existing) {
+    const count = await roomsStore.countActiveMembers(room.id);
+    if (count >= room.maxPlayers) {
+      throw new ApiError("ROOM_FULL", "La mesa está llena.", 409);
+    }
   }
 
   const member = await roomsStore.joinRoom({

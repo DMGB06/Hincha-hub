@@ -17,7 +17,12 @@ export type ApiErrorCode =
   | "PHASE_INVALID"
   | "ALREADY_ANSWERED"
   | "FORBIDDEN"
-  | "RATE_LIMITED";
+  | "RATE_LIMITED"
+  | "ALIAS_TAKEN"
+  | "PROFILE_ALREADY_EXISTS"
+  | "PROFILE_NOT_FOUND"
+  | "NO_RECOVERY_NOT_ACCEPTED"
+  | "INVALID_CREDENTIALS";
 
 export class ApiError extends Error {
   constructor(
@@ -41,6 +46,7 @@ export function fail(error: unknown) {
       { status: error.status },
     );
   }
+  console.error(`[hh] level=error area=api code=UNHANDLED`);
   console.error(error);
   return Response.json(
     {

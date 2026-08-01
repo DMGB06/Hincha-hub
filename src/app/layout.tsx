@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo_Black, Manrope, IBM_Plex_Mono } from "next/font/google";
+import { CookieNotice } from "@/components/legal/CookieNotice";
 import "./globals.css";
 
 const display = Archivo_Black({
@@ -38,6 +39,7 @@ export default function RootLayout({
         className={`${display.variable} ${body.variable} ${mono.variable} antialiased`}
       >
         {children}
+        <CookieNotice />
       </body>
     </html>
   );

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "note": "Paletas genéricas inventadas — sin clubes reales (D-AV-05).",
+  "kits": [
+    {
+      "id": "laguna",
+      "label": "Laguna",
+      "primary": "#00B4D8",
+      "secondary": "#FFFFFF",
+      "trim": "#023E8A"
+    },
+    {
+      "id": "norte",
+      "label": "Norte",
+      "primary": "#E63946",
+      "secondary": "#FFFFFF",
+      "trim": "#1D3557"
+    },
+    {
+      "id": "sol",
+      "label": "Sol",
+      "primary": "#F4A261",
+      "secondary": "#264653",
+      "trim": "#E9C46A"
+    },
+    {
+      "id": "selva",
+      "label": "Selva",
+      "primary": "#2A9D8F",
+      "secondary": "#E9C46A",
+      "trim": "#264653"
+    },
+    {
+      "id": "volcan",
+      "label": "Volcán",
+      "primary": "#9B2226",
+      "secondary": "#E9D8A6",
+      "trim": "#001219"
+    },
+    {
+      "id": "nieve",
+      "label": "Nieve",
+      "primary": "#F8F9FA",
+      "secondary": "#212529",
+      "trim": "#4CC9F0"
+    },
+    {
+      "id": "aurora",
+      "label": "Aurora",
+      "primary": "#7B2CBF",
+      "secondary": "#E0AAFF",
+      "trim": "#10002B"
+    },
+    {
+      "id": "cacao",
+      "label": "Cacao",
+      "primary": "#6F4518",
+      "secondary": "#FFDDD2",
+      "trim": "#3D2914"
+    },
+    {
+      "id": "cancha",
+      "label": "Cancha",
+      "primary": "#386641",
+      "secondary": "#A7C957",
+      "trim": "#1A1A1A"
+    }
+  ]
+}

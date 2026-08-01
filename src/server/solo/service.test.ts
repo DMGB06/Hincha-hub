@@ -52,9 +52,15 @@ const storeMock = {
   upsertGuest: vi.fn(),
 };
 
+const attachProfileSubmissionMock = vi.fn();
+
 vi.mock("@/server/store", () => ({
   PRACTICE_LIMIT_PER_HOUR: 20,
   store: storeMock,
+}));
+
+vi.mock("@/server/profile/service", () => ({
+  attachProfileSubmission: attachProfileSubmissionMock,
 }));
 
 const {
@@ -79,7 +85,8 @@ describe("solo service", () => {
     storeMock.countPracticeInLastHour.mockResolvedValue(0);
     storeMock.bestDailyScore.mockResolvedValue(null);
     storeMock.createSession.mockResolvedValue(undefined);
-    storeMock.saveSubmission.mockResolvedValue(undefined);
+    storeMock.saveSubmission.mockResolvedValue("answer-1");
+    attachProfileSubmissionMock.mockResolvedValue(null);
     storeMock.getDailyChallenge.mockResolvedValue(null);
     storeMock.createDailyChallenge.mockImplementation(async (c) => c);
   });
@@ -97,7 +104,19 @@ describe("solo service", () => {
   it("getDailyInfo crea challenge si no existe", async () => {
     const info = await getDailyInfo("guest-1");
     expect(info.challengeDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(["trivia_speed", "either_or"]).toContain(info.gameSlug);
+    expect([
+      "trivia_speed",
+      "either_or",
+      "club_dna",
+      "mito_verdad",
+      "detective_cifras",
+      "fut_anagrama",
+      "apodos_cruzados",
+      "doble_condicion",
+      "mas_menos",
+      "memoria_flash",
+      "quien_soy",
+    ]).toContain(info.gameSlug);
     expect(info.seedHash.length).toBeGreaterThanOrEqual(8);
     expect(storeMock.createDailyChallenge).toHaveBeenCalledOnce();
   });
@@ -179,6 +198,46 @@ describe("solo service", () => {
     expect(result.score).toBeGreaterThan(0);
     expect(result.showSaveCta).toBe(true);
     expect(storeMock.saveSubmission).toHaveBeenCalledOnce();
+    expect(attachProfileSubmissionMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        guestId: "guest-1",
+        answerId: "answer-1",
+        mode: "practice",
+      }),
+    );
+  });
+
+  it("submitSolo oculta el CTA para un perfil activo", async () => {
+    const now = Date.now();
+    storeMock.getSession.mockResolvedValue({
+      id: "sess-profile",
+      guestId: "guest-1",
+      mode: "practice",
+      gameSlug: "trivia_speed",
+      startedAt: now - 1_000,
+      endsAt: now + 40_000,
+      submitted: false,
+      triviaItems: triviaPool.slice(0, 1),
+    } satisfies SoloSession);
+    attachProfileSubmissionMock.mockResolvedValue({
+      profileId: "profile-1",
+      alias: "Golazo",
+      xp: 10,
+      level: 1,
+    });
+
+    const result = await submitSolo("guest-1", {
+      sessionId: "sess-profile",
+      answers: [
+        { itemId: "tr0", choiceIndex: triviaPool[0].correctIndex },
+      ],
+    });
+
+    expect(result).toMatchObject({
+      showSaveCta: false,
+      profileActive: true,
+      profileAlias: "Golazo",
+    });
   });
 
   it("submitSolo rechaza item inválido", async () => {

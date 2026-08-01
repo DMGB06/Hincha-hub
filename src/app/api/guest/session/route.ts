@@ -1,11 +1,14 @@
 import { ApiError, fail, ok } from "@/lib/api";
 import { validateNick } from "@/domain/nick";
 import { getOrCreateGuestId } from "@/server/auth/guest";
+import { enforceRateLimit } from "@/server/rate-limit";
+import { readJsonLimited } from "@/server/request-body";
 import { store } from "@/server/store";
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json().catch(() => ({}))) as { nick?: string };
+    enforceRateLimit(req, "guestSession");
+    const body = await readJsonLimited<{ nick?: string }>(req);
     let nick: string | null = null;
     if (body.nick !== undefined) {
       const v = validateNick(body.nick);
@@ -13,7 +16,10 @@ export async function POST(req: Request) {
       nick = v.nick;
     }
     const guestId = await getOrCreateGuestId();
-    const guest = await store.upsertGuest(guestId, nick);
+    const guest =
+      body.nick !== undefined
+        ? await store.upsertGuest(guestId, nick)
+        : await store.upsertGuest(guestId);
     return ok({ guestId: guest.id, nick: guest.nick });
   } catch (e) {
     return fail(e);
