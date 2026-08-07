@@ -13,6 +13,7 @@
   --hh-muted: #9b9ba3;
   --hh-danger: #ff5c6c;
   --hh-line: rgba(255, 255, 255, 0.1);
+  --hh-skeleton-shine: #35353f;
   --hh-on-primary: #0c0c0e;
   --hh-page-pad-x: 1.25rem;
   --hh-page-pad-x-sm: 2rem;
@@ -397,10 +398,37 @@ body {
   animation: hh-avatar-idle 3.4s ease-in-out infinite;
 }
 
+/* Skeleton loaders (placeholders de carga con shimmer) */
+@keyframes hh-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.hh-skeleton {
+  background-image: linear-gradient(
+    100deg,
+    var(--hh-surface) 40%,
+    var(--hh-skeleton-shine) 50%,
+    var(--hh-surface) 60%
+  );
+  background-size: 300% 100%;
+  animation: hh-shimmer 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* El celebrate NO se apaga: lo dispara el usuario explícitamente. */
   .hh-avatar-motion--idle,
   .hh-avatar-motion--idle-soft {
     animation: none !important;
+  }
+
+  .hh-skeleton {
+    animation: none;
+    background-image: none;
+    background-color: var(--hh-surface);
   }
 }
