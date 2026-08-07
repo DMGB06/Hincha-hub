@@ -7,11 +7,12 @@ import { store } from "@/server/store";
 
 export async function PATCH(req: Request) {
   try {
+    // Por IP, antes de mintear guest (ver rooms/route.ts).
+    enforceRateLimit(req, "guestNick");
     const body = await readJsonLimited<{ nick?: string }>(req);
     const v = validateNick(body.nick ?? "");
     if (!v.ok) throw new ApiError("NICK_INVALID", v.reason, 400);
     const guestId = await requireGuestId();
-    enforceRateLimit(req, "guestNick", guestId);
     const guest = await store.upsertGuest(guestId, v.nick);
     return ok({ guestId: guest.id, nick: guest.nick });
   } catch (e) {

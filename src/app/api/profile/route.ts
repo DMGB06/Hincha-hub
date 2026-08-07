@@ -14,6 +14,9 @@ const ALLOWED_KEYS = new Set([
 
 export async function POST(req: Request) {
   try {
+    // Por IP, antes de mintear guest (ver rooms/route.ts). Esta ruta corre
+    // scrypt por request: sin el límite acá es el vector de DoS más caro.
+    enforceRateLimit(req, "profileCreate");
     const body = await readJsonLimited<unknown>(req, MAX_AUTH_BODY_BYTES);
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       throw new ApiError("VALIDATION", "Datos de perfil no válidos.", 400);
@@ -42,7 +45,6 @@ export async function POST(req: Request) {
       );
     }
     const guestId = await requireGuestId();
-    enforceRateLimit(req, "profileCreate", guestId);
     return ok(
       await createProfile(guestId, {
         alias: values.alias,

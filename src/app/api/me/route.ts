@@ -13,8 +13,9 @@ const PATCH_KEYS = new Set(["alias", "avatarKey", "avatarLook"]);
 
 export async function GET(req: Request) {
   try {
+    // Por IP, antes de mintear guest (ver rooms/route.ts).
+    enforceRateLimit(req, "me");
     const guestId = await requireGuestId();
-    enforceRateLimit(req, "me", guestId);
     const includeHistory =
       new URL(req.url).searchParams.get("include") === "history";
     if (!includeHistory) {
@@ -35,8 +36,8 @@ export async function GET(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
+    enforceRateLimit(req, "me");
     const guestId = await requireGuestId();
-    enforceRateLimit(req, "me", guestId);
     const body = await readJsonLimited<unknown>(req, MAX_AUTH_BODY_BYTES);
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       throw new ApiError("VALIDATION", "Datos de perfil no válidos.", 400);
@@ -75,8 +76,8 @@ export async function PATCH(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    enforceRateLimit(req, "me");
     const guestId = await requireGuestId();
-    enforceRateLimit(req, "me", guestId);
     const result = await deleteMyProfile(guestId);
     await clearGuestCookie();
     return ok(result);

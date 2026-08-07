@@ -6,6 +6,8 @@ import { submitSolo } from "@/server/solo/service";
 
 export async function POST(req: Request) {
   try {
+    // Por IP, antes de mintear guest (ver rooms/route.ts).
+    enforceRateLimit(req, "soloSubmit");
     const body = await readJsonLimited<{
       sessionId?: string;
       answers?: Array<{
@@ -19,7 +21,6 @@ export async function POST(req: Request) {
       throw new ApiError("VALIDATION", "Datos incompletos.", 400);
     }
     const guestId = await requireGuestId();
-    enforceRateLimit(req, "soloSubmit", guestId);
     return ok(
       await submitSolo(guestId, {
         sessionId: body.sessionId,
