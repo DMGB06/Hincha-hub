@@ -1,10 +1,20 @@
 import path from "node:path";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  plugins: [react()],
   test: {
+    // Los tests de componentes activan jsdom por archivo con el pragma
+    // "// @vitest-environment jsdom" — el resto (dominio/server) sigue en
+    // node, que es más rápido y es todo lo que necesitan.
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    setupFiles: ["src/test/setup-dom.ts"],
+    include: [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx",
+      "party/**/*.test.ts",
+    ],
     clearMocks: true,
     restoreMocks: true,
   },
