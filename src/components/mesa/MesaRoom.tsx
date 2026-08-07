@@ -19,6 +19,7 @@ import { ImpostorEjectReveal } from "@/components/mesa/ImpostorEjectReveal";
 import { ImpostorFinalGuess } from "@/components/mesa/ImpostorFinalGuess";
 import { ImpostorFinish } from "@/components/mesa/ImpostorFinish";
 import { MesaTable } from "@/components/mesa/MesaTable";
+import { SkeletonMesaTable } from "@/components/ui/SkeletonMesaTable";
 import { MesaGamePicker } from "@/components/mesa/MesaGamePicker";
 import {
   MesaPartyDuelo,
@@ -110,6 +111,8 @@ type PublicState = {
   closedAt: number | null;
 };
 
+const MESA_WS_MAX_RETRIES = 8;
+
 const REACTION_EMOJI: Record<string, string> = {
   fire: "🔥",
   laugh: "😂",
@@ -117,6 +120,15 @@ const REACTION_EMOJI: Record<string, string> = {
   shock: "😱",
   ball: "⚽",
   skull: "💀",
+};
+
+const REACTION_LABEL: Record<string, string> = {
+  fire: "Fuego",
+  laugh: "Risa",
+  clap: "Aplauso",
+  shock: "Sorpresa",
+  ball: "Pelota",
+  skull: "Calavera",
 };
 
 type Props = {
@@ -130,6 +142,7 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
   const router = useRouter();
   const [state, setState] = useState<PublicState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reconnectExhausted, setReconnectExhausted] = useState(false);
   const [connectKey, setConnectKey] = useState(0);
   const [reactions, setReactions] = useState<
     Array<{ id: string; memberId: string; reaction: string }>
@@ -189,16 +202,18 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
       host,
       room: code,
       query: { token: roomToken },
-      maxRetries: 8,
+      maxRetries: MESA_WS_MAX_RETRIES,
     });
     socketRef.current = ws;
     setError(null);
+    setReconnectExhausted(false);
 
     ws.addEventListener("open", () => {
       setError(null);
+      setReconnectExhausted(false);
     });
     ws.addEventListener("message", (event) => {
-      const msg = JSON.parse(String(event.data)) as {
+      let msg: {
         type: string;
         data?: PublicState & {
           myRole?: "impostor" | "crew";
@@ -208,7 +223,13 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
         };
         error?: { code?: string; message: string };
       };
-      if (msg.type === "room:state" && msg.data) {
+      try {
+        msg = JSON.parse(String(event.data));
+      } catch (e) {
+        console.error("[hh] mesa: mensaje WS no es JSON válido", e);
+        return;
+      }
+      if (msg.type === "room:state" && msg.data && Array.isArray(msg.data.members)) {
         setState(msg.data as PublicState);
         setError(null);
         if (msg.data.party?.phase !== "acting") {
@@ -264,6 +285,19 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
     });
     ws.addEventListener("close", () => {
       if (socketRef.current !== ws) return;
+      // partysocket no dispara un evento propio al agotar maxRetries: solo
+      // deja de reintentar en silencio y el "close" sigue llegando igual.
+      // Sin este chequeo, el usuario queda viendo "Reconectando…" para
+      // siempre sin ningún botón para salir de ahí.
+      if (ws.retryCount >= MESA_WS_MAX_RETRIES) {
+        setReconnectExhausted(true);
+        setError((prev) =>
+          prev?.includes("otra pestaña")
+            ? prev
+            : "Se perdió la conexión con la mesa.",
+        );
+        return;
+      }
       setError((prev) =>
         prev?.includes("otra pestaña")
           ? prev
@@ -298,8 +332,15 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
     return 0;
   }, [state, now]);
 
+  const submittedRoundRef = useRef<number | null>(null);
+
   const submitRound = () => {
     if (!state?.round || isGhost) return;
+    // El botón se deshabilita recién cuando el server confirma la
+    // respuesta (round trip), así que un doble click entre el primer envío
+    // y esa confirmación mandaría un segundo "round.answer" de más.
+    if (submittedRoundRef.current === state.round.index) return;
+    submittedRoundRef.current = state.round.index;
     const game = state.round.gameSlug;
     if (game === "trivia_speed") {
       send({
@@ -330,7 +371,7 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
   if (!state) {
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-8 md:max-w-2xl">
-        <p className="text-[var(--hh-muted)]">Conectando a {code}…</p>
+        <SkeletonMesaTable label={`Conectando a ${code}…`} />
         {error && (
           <div className="mt-6 space-y-4">
             <p className="rounded-lg bg-[var(--hh-surface)] px-3 py-2 text-sm text-[var(--hh-danger)]">
@@ -425,9 +466,27 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
       </div>
 
       {error && (
-        <p className="mb-4 rounded-lg bg-[var(--hh-surface)] px-3 py-2 text-sm text-[var(--hh-danger)]">
-          {error}
-        </p>
+        <div className="mb-4 space-y-3 rounded-lg bg-[var(--hh-surface)] px-3 py-2 text-sm text-[var(--hh-danger)]">
+          <p>{error}</p>
+          {reconnectExhausted && (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                className="hh-btn-secondary"
+                onClick={() => {
+                  setError(null);
+                  setReconnectExhausted(false);
+                  setConnectKey((k) => k + 1);
+                }}
+              >
+                Reintentar
+              </button>
+              <Link href="/" className="underline">
+                Volver al inicio
+              </Link>
+            </div>
+          )}
+        </div>
       )}
 
       {state.phase === "lobby" && (
@@ -451,6 +510,7 @@ export function MesaRoom({ code, memberId, roomToken, partyHost }: Props) {
                 type="button"
                 className="rounded-full bg-[var(--hh-surface)] px-3 py-2 text-lg"
                 onClick={() => send({ type: "lobby.react", reaction: id })}
+                aria-label={REACTION_LABEL[id] ?? id}
               >
                 {REACTION_EMOJI[id]}
               </button>
