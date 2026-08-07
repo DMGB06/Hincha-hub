@@ -22,6 +22,7 @@ import {
   type AvatarMotion,
 } from "@/components/avatar/motion";
 import { loadAvatarCatalog } from "@/lib/avatar/loadCatalog";
+import { SkeletonAvatar } from "@/components/ui/SkeletonAvatar";
 
 export type { AvatarMotion };
 
@@ -209,14 +210,7 @@ export function AvatarView({
       role="img"
       aria-label={label}
     >
-      {loading ? (
-        <p
-          className="absolute inset-0 flex items-center justify-center text-sm text-[var(--hh-muted)]"
-          role="status"
-        >
-          Cargando hincha…
-        </p>
-      ) : null}
+      {loading ? <SkeletonAvatar /> : null}
       {error ? (
         <p
           className="absolute inset-0 flex items-center justify-center p-3 text-center text-sm text-[var(--hh-danger)]"
