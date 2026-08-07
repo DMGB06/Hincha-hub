@@ -18,8 +18,13 @@ export type PublicAtajaPenalItem = {
   windowMs: number;
   /**
    * Zona del tiro: va al cliente para animar la pelota y el feedback
-   * atajada/gol. El score real sigue validándose en el servidor
-   * (zona + reactionMs plausible); en solo casual el leak es aceptable.
+   * atajada/gol en el momento (arcade, sin round-trip por ítem). El score
+   * real se recalcula en el servidor con el pool privado, pero un cliente
+   * scripteado puede leer esta zona para TODOS los ítems de la sesión de
+   * una (se manda entera al armar la sesión) y garantizarse puntaje
+   * perfecto sin jugar. Aceptable en Practice (puntaje personal, nadie
+   * más lo ve); por eso este juego está excluido del Daily
+   * (src/domain/solo/daily.ts), que sí alimenta un leaderboard compartido.
    */
   correctZone: number;
 };

@@ -20,8 +20,12 @@ export const GAME_ROTATION = [
   "decada_loca",
   "var_mental",
   "juez_linea",
-  "ataja_penal",
   "golazo_exacto",
+  // ataja_penal queda afuera del Daily: su público incluye la zona
+  // correcta de antemano (ver src/domain/games/ataja-penal.ts), así que
+  // un cliente scripteado se garantiza puntaje perfecto sin jugar. Eso es
+  // tolerable en Practice (puntaje personal, nadie más lo ve) pero
+  // corrompería el leaderboard compartido del Daily.
 ] as const;
 
 export type DailyGameSlug = (typeof GAME_ROTATION)[number];

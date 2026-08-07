@@ -36,19 +36,7 @@ describe("daily helpers", () => {
 
   it("pickDailyGame es determinista por fecha", () => {
     expect(pickDailyGame("2026-07-29")).toBe(pickDailyGame("2026-07-29"));
-    expect([
-      "trivia_speed",
-      "either_or",
-      "club_dna",
-      "mito_verdad",
-      "detective_cifras",
-      "fut_anagrama",
-      "apodos_cruzados",
-      "doble_condicion",
-      "mas_menos",
-      "memoria_flash",
-      "quien_soy",
-    ]).toContain(pickDailyGame("2026-07-29"));
+    expect(GAME_ROTATION).toContain(pickDailyGame("2026-07-29"));
   });
 
   it("cada ciclo de N días trae los N juegos exactamente una vez", () => {
@@ -76,6 +64,12 @@ describe("daily helpers", () => {
     // Cubre varios bordes de ciclo (incluye días previos a la época).
     for (let day = -30; day < 400; day++) {
       expect(pickDailyGame(dateAt(day))).not.toBe(pickDailyGame(dateAt(day + 1)));
+    }
+  });
+
+  it("nunca elige ataja_penal para el Daily (el cliente conoce la zona correcta de antemano)", () => {
+    for (let day = -30; day < 400; day++) {
+      expect(pickDailyGame(dateAt(day))).not.toBe("ataja_penal");
     }
   });
 
