@@ -5,8 +5,8 @@ import { getDailyInfo } from "@/server/solo/service";
 
 export async function GET(req: Request) {
   try {
+    enforceRateLimit(req, "dailyInfo");
     const guestId = await requireGuestId();
-    enforceRateLimit(req, "dailyInfo", guestId);
     return ok(await getDailyInfo(guestId));
   } catch (e) {
     return fail(e);

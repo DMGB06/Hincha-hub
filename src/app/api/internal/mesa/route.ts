@@ -1,6 +1,6 @@
 import { ApiError, fail, ok } from "@/lib/api";
 import type { MesaGameSlug } from "@/domain/mesa/phases";
-import { MESA_GAME_SLUGS } from "@/domain/mesa/phases";
+import { MAX_PLAYERS, MESA_GAME_SLUGS, MIN_PLAYERS_TO_START } from "@/domain/mesa/phases";
 import { buildPublicRoundItems } from "@/server/games/round-content";
 import { assertInternalRequest } from "@/server/internal-secret";
 import { roomsStore } from "@/server/mesa/rooms-store";
@@ -90,7 +90,8 @@ export async function POST(req: Request) {
           503,
         );
       }
-      const count = Math.max(1, Math.min(body.count ?? 4, pool.length));
+      const requestedCount = Number.isInteger(body.count) ? body.count! : 4;
+      const count = Math.max(1, Math.min(requestedCount, pool.length));
       const seed = body.seed ?? fnv1aHex(`consignas:${Date.now()}`);
       const indices = pickIndices(seed, pool.length, count);
       return ok({
@@ -164,10 +165,15 @@ export async function POST(req: Request) {
     }
 
     if (body.action === "set_max_players") {
-      if (!body.roomId || typeof body.maxPlayers !== "number") {
+      if (
+        !body.roomId ||
+        !Number.isInteger(body.maxPlayers) ||
+        body.maxPlayers! < MIN_PLAYERS_TO_START ||
+        body.maxPlayers! > MAX_PLAYERS
+      ) {
         throw new ApiError("VALIDATION", "Datos incompletos.", 400);
       }
-      await roomsStore.setMaxPlayers(body.roomId, body.maxPlayers);
+      await roomsStore.setMaxPlayers(body.roomId, body.maxPlayers!);
       return ok({ saved: true });
     }
 

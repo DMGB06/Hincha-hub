@@ -5,8 +5,8 @@ import { startDaily } from "@/server/solo/service";
 
 export async function POST(req: Request) {
   try {
+    enforceRateLimit(req, "dailyStart");
     const guestId = await requireGuestId();
-    enforceRateLimit(req, "dailyStart", guestId);
     return ok(await startDaily(guestId));
   } catch (e) {
     return fail(e);

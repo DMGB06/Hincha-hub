@@ -50,7 +50,7 @@ values
   ('eo01', '¿Quién tiene más Mundiales como jugador?', 'Pelé', 'Maradona', 'A', 'Pelé ganó 3 Mundiales con Brasil.'),
   ('eo02', '¿Qué selección ganó el Mundial 2018?', 'Croacia', 'Francia', 'B', null),
   ('eo03', '¿Dónde nació Lionel Messi?', 'Rosario', 'Buenos Aires', 'A', null),
-  ('eo04', '¿Qué es más alto en un arco reglamentario?', 'El ancho', 'La altura', 'A', 'El arco mide 7,32 m de ancho y 2,44 m de alto.'),
+  ('eo04', '¿Qué mide más en un arco reglamentario: el ancho o la altura?', 'El ancho', 'La altura', 'A', 'El arco mide 7,32 m de ancho y 2,44 m de alto.'),
   ('eo05', '¿Quién marcó el ''Gol del Siglo'' en 1986?', 'Maradona', 'Kempes', 'A', null),
   ('eo06', '¿Qué torneo clubes es la Champions League?', 'Conmebol', 'UEFA', 'B', null),
   ('eo07', '¿Cuántos puntos da una victoria en liga?', '2', '3', 'B', null),

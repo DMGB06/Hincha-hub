@@ -55,4 +55,20 @@ describe("avatar unlocks (AV4)", () => {
     );
     expect(result.ok).toBe(true);
   });
+
+  it("validateAvatarLookForPlayer rechaza un ítem válido puesto en el slot equivocado", () => {
+    // hair_01 existe, está enabled y desbloqueado a nivel 1 — pero es de
+    // slot "hair", no "eyes". Sin el chequeo de slot, esto pasaba la
+    // validación y rompía el render del avatar (para el dueño y para
+    // cualquiera que lo viera) porque el asset de hair_01 no tiene capa
+    // para el slot eyes.
+    const look = cloneDefaultAvatarLook();
+    look.eyes.id = "hair_01";
+    const result = validateAvatarLookForPlayer(look, catalog, {
+      level: 1,
+      medalKeys: [],
+      dailyStreak: 0,
+    });
+    expect(result.ok).toBe(false);
+  });
 });

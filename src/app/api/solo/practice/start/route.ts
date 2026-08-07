@@ -6,6 +6,7 @@ import { startPractice } from "@/server/solo/service";
 
 export async function POST(req: Request) {
   try {
+    enforceRateLimit(req, "practiceStart");
     const body = await readJsonLimited<{
       gameSlug?: string;
       difficulty?: string;
@@ -14,7 +15,6 @@ export async function POST(req: Request) {
       throw new ApiError("VALIDATION", "Falta el juego.", 400);
     }
     const guestId = await requireGuestId();
-    enforceRateLimit(req, "practiceStart", guestId);
     return ok(await startPractice(guestId, body.gameSlug, body.difficulty));
   } catch (e) {
     return fail(e);

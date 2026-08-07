@@ -43,11 +43,19 @@ export function itemUnlockStatus(
 function checkId(
   catalog: AvatarCatalog,
   id: string,
+  expectedSlot: string,
   ctx: UnlockContext,
 ): string | null {
   const item = catalog.items.find((entry) => entry.id === id);
   if (!item || !item.enabled) {
     return `El ítem "${id}" no está disponible.`;
+  }
+  // Sin este chequeo, un ítem real y desbloqueado pero del slot equivocado
+  // (ej. un id de "hair" puesto en "eyes") pasaba la validación y después
+  // rompía el render del avatar (assembleLayers no encuentra la capa para
+  // ese slot) — para el dueño y para cualquiera que lo viera en una mesa.
+  if (item.slot !== expectedSlot) {
+    return `El ítem "${id}" no pertenece al slot ${expectedSlot}.`;
   }
   const status = itemUnlockStatus(item, ctx);
   return status.unlocked ? null : status.reason;
@@ -63,23 +71,23 @@ export function validateAvatarLookForPlayer(
   if (!parsed.ok) return parsed;
   const { look } = parsed;
 
-  const ids: string[] = [
-    look.hair.id,
-    look.eyes.id,
-    look.brows.id,
-    look.expression.id,
-    look.kit.jerseyId,
-    look.kit.shortsId,
-    look.kit.socksId,
-    look.kit.shoesId,
-    look.ball.id,
+  const checks: Array<[string, string]> = [
+    [look.hair.id, "hair"],
+    [look.eyes.id, "eyes"],
+    [look.brows.id, "brows"],
+    [look.expression.id, "mouth"],
+    [look.kit.jerseyId, "jersey"],
+    [look.kit.shortsId, "shorts"],
+    [look.kit.socksId, "socks"],
+    [look.kit.shoesId, "shoes"],
+    [look.ball.id, "ball"],
     ...look.accessories
-      .map((a) => a.id)
-      .filter((id): id is string => typeof id === "string"),
+      .filter((a): a is typeof a & { id: string } => typeof a.id === "string")
+      .map((a): [string, string] => [a.id, a.slot]),
   ];
 
-  for (const id of ids) {
-    const err = checkId(catalog, id, ctx);
+  for (const [id, slot] of checks) {
+    const err = checkId(catalog, id, slot, ctx);
     if (err) return { ok: false, reason: err };
   }
 
