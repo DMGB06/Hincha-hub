@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useLayoutEffect, useState } from "react";
 import { SiteFooter } from "@/components/legal/SiteFooter";
+import { SkeletonLines } from "@/components/ui/SkeletonLines";
 import { gameLabel } from "@/lib/profile-ui";
 
 type Result = {
@@ -87,7 +88,7 @@ export default function SoloResultPage() {
 
       <div className="hh-animate-in flex flex-1 flex-col justify-center gap-6 text-center">
         {!ready ? (
-          <p className="text-[var(--hh-muted)]">Cargando…</p>
+          <SkeletonLines lines={5} label="Cargando resultado…" />
         ) : !result ? (
           <>
             <p className="text-[var(--hh-muted)]">No hay resultado para mostrar.</p>

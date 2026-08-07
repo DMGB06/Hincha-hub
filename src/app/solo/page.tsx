@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useLayoutEffect, useState } from "react";
 import { SiteFooter } from "@/components/legal/SiteFooter";
 import { GamePreview } from "@/components/solo/GamePreview";
+import { SkeletonCardGrid } from "@/components/ui/SkeletonCardGrid";
 import { api } from "@/lib/client-api";
 import { getPageCache, setPageCache } from "@/lib/page-cache";
 import { gameLabel } from "@/lib/profile-ui";
@@ -124,7 +125,7 @@ export default function SoloCatalogPage() {
         {error ? <p className="text-sm text-[var(--hh-danger)]">{error}</p> : null}
 
         {loading ? (
-          <p className="text-[var(--hh-muted)]">Cargando catálogo…</p>
+          <SkeletonCardGrid count={8} label="Cargando catálogo…" />
         ) : needsNick ? (
           <form
             onSubmit={saveNick}

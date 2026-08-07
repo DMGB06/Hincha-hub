@@ -9,6 +9,7 @@ import {
 } from "react";
 import { AvatarView } from "@/components/avatar/AvatarView";
 import { SiteFooter } from "@/components/legal/SiteFooter";
+import { SkeletonLines } from "@/components/ui/SkeletonLines";
 import type { AvatarLook } from "@/domain/avatar";
 import { validateProfileAlias } from "@/domain/profile/alias";
 import type { MedalKey, SubmissionMode } from "@/domain/profile/progression";
@@ -204,9 +205,7 @@ export default function PerfilPage() {
         </div>
 
         {state.status === "loading" ? (
-          <p role="status" className="text-[var(--hh-muted)]">
-            Cargando perfil…
-          </p>
+          <SkeletonLines lines={4} label="Cargando perfil…" />
         ) : null}
 
         {state.status === "error" ? (

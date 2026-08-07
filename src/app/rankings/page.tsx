@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useLayoutEffect, useState } from "react";
 import { AvatarThumb } from "@/components/avatar/AvatarThumb";
 import { SiteFooter } from "@/components/legal/SiteFooter";
+import { SkeletonList } from "@/components/ui/SkeletonList";
 import type { AvatarLook } from "@/domain/avatar";
 import { api } from "@/lib/client-api";
 import { getPageCache, setPageCache } from "@/lib/page-cache";
@@ -147,9 +148,7 @@ export default function RankingsPage() {
         </div>
 
         {state.status === "loading" ? (
-          <p role="status" className="text-[var(--hh-muted)]">
-            Cargando ranking…
-          </p>
+          <SkeletonList rows={6} label="Cargando ranking…" />
         ) : null}
 
         {state.status === "error" ? (
