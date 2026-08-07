@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GAME_QUESTIONS, type AnswerInput } from "@/components/solo/games";
 import { SoloIntro } from "@/components/solo/SoloIntro";
+import { Skeleton, SkeletonRegion } from "@/components/ui/Skeleton";
 import type { Difficulty } from "@/domain/solo/difficulty";
 import { api } from "@/lib/client-api";
 
@@ -34,6 +35,10 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const answersRef = useRef<AnswerInput[]>([]);
+  /** Último índice ya empujado por pushAnswer: bloquea el doble-tap sin
+   * esperar al re-render (algunos GameQuestion no usan useCommitAnswer y
+   * llaman onAnswer directo desde onClick). */
+  const answeredIndexRef = useRef(-1);
 
   useEffect(() => {
     answersRef.current = answers;
@@ -53,6 +58,7 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
       setSession(data);
       setIndex(0);
       setAnswers([]);
+      answeredIndexRef.current = -1;
       submittingRef.current = false;
       setSubmitting(false);
     } catch (e) {
@@ -132,6 +138,11 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
 
   function pushAnswer(answer: AnswerInput) {
     if (!session) return;
+    // Un doble-tap en el mismo ítem (dos onAnswer sincrónicos antes del
+    // re-render que remonta el próximo Question por key) no debe avanzar
+    // el índice dos veces: la segunda llamada se ignora silenciosamente.
+    if (answeredIndexRef.current === index) return;
+    answeredIndexRef.current = index;
     const nextAnswers = [
       ...answers.filter((a) => a.itemId !== answer.itemId),
       answer,
@@ -159,7 +170,22 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
   if (!session) {
     const introSlug = mode === "daily" ? dailySlug : gameSlug;
     if (!introSlug) {
-      return <p className="text-[var(--hh-muted)]">Preparando partida…</p>;
+      return (
+        <SkeletonRegion
+          label="Preparando partida…"
+          className="hh-animate-in mx-auto w-full space-y-5"
+        >
+          <div className="overflow-hidden rounded-2xl border border-[var(--hh-line)] bg-[var(--hh-bg-elev)] md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <Skeleton className="h-36 w-full md:h-full md:min-h-[320px]" />
+            <div className="space-y-3 border-t border-[var(--hh-line)] p-5 md:border-l md:border-t-0 md:p-6">
+              <Skeleton className="h-6 w-2/3 rounded-full" />
+              <Skeleton className="h-4 w-1/2 rounded-full" />
+              <Skeleton className="h-16 w-full rounded-xl" />
+            </div>
+          </div>
+          <Skeleton className="h-12 w-full rounded-xl" />
+        </SkeletonRegion>
+      );
     }
     return (
       <SoloIntro
@@ -200,7 +226,14 @@ export function SoloPlay({ mode, gameSlug }: SoloPlayProps) {
       ) : null}
 
       {submitting ? (
-        <p className="text-sm text-[var(--hh-muted)]">Calculando score…</p>
+        <p
+          role="status"
+          aria-busy="true"
+          className="flex items-center gap-2 text-sm text-[var(--hh-muted)]"
+        >
+          <Skeleton className="h-3 w-3 rounded-full" />
+          Calculando score…
+        </p>
       ) : null}
     </div>
   );
