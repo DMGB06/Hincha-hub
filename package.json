@@ -61,7 +61,7 @@
     "partykit": "^0.0.115",
     "supabase": "^2.110.0",
     "tailwindcss": "^4",
-    "typescript": "^5",
+    "typescript": "^7",
     "vitest": "^4.1.10"
   }
 }
