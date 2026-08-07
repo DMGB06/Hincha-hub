@@ -327,6 +327,30 @@ describe("room engine", () => {
     ).toThrowError(/tiempo/i);
   });
 
+  it("disconnect del host reasigna el host a otro miembro conectado", () => {
+    let s = roomWithTwo();
+    s = reduce(s, {
+      type: "join",
+      memberId: "m3",
+      guestId: "g3",
+      nick: "Tercero",
+      now: 3000,
+    }).state;
+    expect(s.hostMemberId).toBe("m1");
+
+    s = reduce(s, { type: "disconnect", memberId: "m1", now: 4000 }).state;
+    expect(s.hostMemberId).toBe("m2");
+
+    // El nuevo host puede actuar como host (no tira NOT_HOST).
+    s = reduce(s, {
+      type: "select_game",
+      memberId: "m2",
+      gameSlug: "trivia_speed",
+      now: 5000,
+    }).state;
+    expect(s.selectedGame).toBe("trivia_speed");
+  });
+
   it("TTL vacía cierra la mesa", () => {
     let s = roomWithTwo();
     s = reduce(s, { type: "disconnect", memberId: "m1", now: 10_000 }).state;

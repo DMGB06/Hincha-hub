@@ -358,6 +358,13 @@ function pickHost(members: RoomMember[]): string | null {
   return [...active].sort((a, b) => a.joinedAt - b.joinedAt)[0]!.id;
 }
 
+/** Como pickHost, pero solo entre miembros con socket conectado. */
+function pickConnectedHost(members: RoomMember[]): string | null {
+  const connected = members.filter((m) => !m.leftAt && m.connected);
+  if (!connected.length) return null;
+  return [...connected].sort((a, b) => a.joinedAt - b.joinedAt)[0]!.id;
+}
+
 function clearTimers(state: LiveRoomState): LiveRoomState {
   return {
     ...state,
@@ -1320,10 +1327,15 @@ export function reduce(state: LiveRoomState, event: EngineEvent): ReduceResult {
           : m,
       );
       const someoneConnected = members.some((m) => !m.leftAt && m.connected);
+      const hostMemberId =
+        state.hostMemberId === event.memberId
+          ? (pickConnectedHost(members) ?? state.hostMemberId)
+          : state.hostMemberId;
       return {
         state: {
           ...state,
           members,
+          hostMemberId,
           emptySince: someoneConnected ? null : event.now,
         },
         effects: [],

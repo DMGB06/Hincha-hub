@@ -191,6 +191,12 @@ export default class MesaServer implements Party.Server {
   usedPrendaIds = new Set<string>();
   durationMs = 45_000;
   lastReactAt = new Map<string, number>();
+  /** Evita cargas duplicadas de la sala cuando dos conexiones llegan antes
+   * de que ninguna haya terminado de hidratar this.state. */
+  private ensureStatePromise: Promise<void> | null = null;
+  /** Idem, por miembro: dos pestañas del mismo miembro nuevo no deben
+   * pisarse ni rechazarse una a la otra con "ya estás en la mesa". */
+  private ensureMemberPromises = new Map<string, Promise<void>>();
 
   constructor(readonly room: Party.Room) {}
 
@@ -291,6 +297,19 @@ export default class MesaServer implements Party.Server {
 
   async ensureState(meta: { roomId: string; code: string }) {
     if (this.state) return;
+    // Sin esto, dos conexiones que llegan antes de que this.state exista
+    // pasan las dos el chequeo de arriba y cada una carga y pisa la sala
+    // por su cuenta — la que resuelve último gana y descarta cualquier
+    // avance de la otra (incluido su propio member.connect).
+    if (!this.ensureStatePromise) {
+      this.ensureStatePromise = this.loadState(meta).finally(() => {
+        this.ensureStatePromise = null;
+      });
+    }
+    await this.ensureStatePromise;
+  }
+
+  private async loadState(meta: { roomId: string; code: string }) {
     const loaded = await internal<{
       room: RoomMeta;
       members: MemberRow[];
@@ -331,6 +350,22 @@ export default class MesaServer implements Party.Server {
     );
     if (known) return;
 
+    // Mismo problema que ensureState pero por miembro: sin memoizar, dos
+    // pestañas del mismo miembro nuevo disparan cada una su propio
+    // join → la segunda encuentra al miembro ya sentado (por la primera)
+    // y el reducer la rechaza (nick/miembro duplicado) en vez de tratarla
+    // como la misma conexión que ya está entrando.
+    let promise = this.ensureMemberPromises.get(meta.memberId);
+    if (!promise) {
+      promise = this.loadMember(meta).finally(() => {
+        this.ensureMemberPromises.delete(meta.memberId);
+      });
+      this.ensureMemberPromises.set(meta.memberId, promise);
+    }
+    await promise;
+  }
+
+  private async loadMember(meta: { roomId: string; memberId: string }) {
     const loaded = await internal<{ members: MemberRow[] }>(this.room.env, {
       action: "load_members",
       roomId: meta.roomId,
@@ -339,6 +374,11 @@ export default class MesaServer implements Party.Server {
     if (!row) {
       throw new EngineError("MEMBER_NOT_FOUND", "No estás en la mesa.");
     }
+    if (!this.state) return;
+    const known = this.state.members.some(
+      (m) => m.id === meta.memberId && !m.leftAt,
+    );
+    if (known) return;
     this.state = this.joinMember(this.state, row);
   }
 
@@ -456,26 +496,37 @@ export default class MesaServer implements Party.Server {
         }).state;
       } else if (msg.type === "member.leave") {
         this.state = reduce(this.state, { type: "leave", memberId, now }).state;
-        await internal(this.room.env, {
-          action: "member_left",
-          memberId,
-          leftAt: new Date(now).toISOString(),
-        });
-        if (this.state.phase === "finished") {
+        // El estado en memoria ya reflejó el leave. Un fallo al persistirlo
+        // no puede tirar el resto del handler: los demás jugadores igual
+        // necesitan ver el room:state actualizado y la alarma reprogramada.
+        try {
           await internal(this.room.env, {
-            action: "set_status",
-            roomId: this.state.roomId,
-            status: "finished",
-            closedAt: new Date(now).toISOString(),
-            hostMemberId: null,
+            action: "member_left",
+            memberId,
+            leftAt: new Date(now).toISOString(),
           });
-        } else {
-          await internal(this.room.env, {
-            action: "set_status",
-            roomId: this.state.roomId,
-            status: "lobby",
-            hostMemberId: this.state.hostMemberId,
-          });
+          if (this.state.phase === "finished") {
+            await internal(this.room.env, {
+              action: "set_status",
+              roomId: this.state.roomId,
+              status: "finished",
+              closedAt: new Date(now).toISOString(),
+              hostMemberId: null,
+            });
+          } else {
+            await internal(this.room.env, {
+              action: "set_status",
+              roomId: this.state.roomId,
+              status: "lobby",
+              hostMemberId: this.state.hostMemberId,
+            });
+          }
+        } catch (e) {
+          console.error(
+            `[hh] level=error area=mesa code=PERSIST_LEAVE detail=${
+              e instanceof Error ? e.message : "error"
+            }`,
+          );
         }
       } else if (msg.type === "lobby.react") {
         const last = this.lastReactAt.get(memberId) ?? 0;
@@ -601,8 +652,10 @@ export default class MesaServer implements Party.Server {
             roundIndex: this.state.roundIndex + 1,
             gameSlug,
           });
-          this.privateItems = prepared.privateItems;
-          this.durationMs = prepared.durationMs;
+          // reduce() valida la fase (PHASE_INVALID si otra "start" ya corrió
+          // mientras esperábamos prepare_round). Solo pisamos this.privateItems
+          // si la transición realmente aplicó — si no, la ronda ya activa
+          // conserva su propia clave de respuestas.
           this.state = reduce(this.state, {
             type: "start",
             memberId,
@@ -612,6 +665,8 @@ export default class MesaServer implements Party.Server {
             durationMs: prepared.durationMs,
             now,
           }).state;
+          this.privateItems = prepared.privateItems;
+          this.durationMs = prepared.durationMs;
           await internal(this.room.env, {
             action: "set_status",
             roomId: this.state.roomId,
@@ -630,6 +685,7 @@ export default class MesaServer implements Party.Server {
         let seed = "";
         let questions: PartyQuestion[] = [];
         let consignas: ConsignaCard[] = [];
+        let nextPartyPrivate: Map<string, TriviaQuestion>;
 
         if (kind === "festejo") {
           const prepared = await internal<{
@@ -642,7 +698,7 @@ export default class MesaServer implements Party.Server {
           });
           seed = prepared.seed;
           consignas = prepared.consignas;
-          this.partyPrivate = new Map();
+          nextPartyPrivate = new Map();
         } else {
           // Duelo: una pregunta por pareja (impares → duelo extra).
           // Torre: ~3 vueltas de turnos, con techo para no vaciar el pool.
@@ -662,7 +718,7 @@ export default class MesaServer implements Party.Server {
           });
           seed = prepared.seed;
           questions = prepared.publicItems as PartyQuestion[];
-          this.partyPrivate = new Map(
+          nextPartyPrivate = new Map(
             (prepared.privateItems as TriviaQuestion[]).map((q) => [q.id, q]),
           );
         }
@@ -677,8 +733,10 @@ export default class MesaServer implements Party.Server {
             },
           );
           prenda = prep.prenda;
-          if (prenda) this.usedPrendaIds.add(prenda.id);
         }
+        // reduce() valida la fase; si otro party.start ya corrió mientras
+        // esperábamos las llamadas internas, esto tira PHASE_INVALID y no
+        // pisamos this.partyPrivate de la partida que sí quedó activa.
         this.state = reduce(this.state, {
           type: "party_start",
           memberId,
@@ -689,6 +747,8 @@ export default class MesaServer implements Party.Server {
           prenda,
           now,
         }).state;
+        this.partyPrivate = nextPartyPrivate;
+        if (prenda) this.usedPrendaIds.add(prenda.id);
         void internal(this.room.env, {
           action: "set_status",
           roomId: this.state.roomId,
@@ -851,23 +911,28 @@ export default class MesaServer implements Party.Server {
   }
 
   async handleEffects(effects: ReturnType<typeof reduce>["effects"]) {
+    // Cada rama persiste en Supabase vía la API interna. Un fallo de red ahí
+    // no puede tirar toda la función: el estado en memoria (this.state) ya
+    // avanzó por reduce(), así que igual necesitamos llegar al
+    // scheduleAlarm() de abajo y a broadcastState() en el caller. Si no,
+    // la sala queda congelada para todos aunque solo haya fallado el guardado.
     for (const effect of effects) {
-      if (effect.type === "round_persisted" && this.state) {
-        await internal(this.room.env, {
-          action: "persist_round",
-          roomId: this.state.roomId,
-          roundIndex: effect.round.index,
-          gameSlug: effect.round.gameSlug,
-          seed: effect.round.seed,
-          contentSnapshot: effect.round.publicItems,
-          startedAt: new Date(effect.round.startedAt).toISOString(),
-          endedAt: new Date().toISOString(),
-          results: effect.results,
-        });
-        this.privateItems = [];
-      } else if (effect.type === "party_persisted" && this.state) {
-        this.partyPrivate = new Map();
-        try {
+      try {
+        if (effect.type === "round_persisted" && this.state) {
+          await internal(this.room.env, {
+            action: "persist_round",
+            roomId: this.state.roomId,
+            roundIndex: effect.round.index,
+            gameSlug: effect.round.gameSlug,
+            seed: effect.round.seed,
+            contentSnapshot: effect.round.publicItems,
+            startedAt: new Date(effect.round.startedAt).toISOString(),
+            endedAt: new Date().toISOString(),
+            results: effect.results,
+          });
+          this.privateItems = [];
+        } else if (effect.type === "party_persisted" && this.state) {
+          this.partyPrivate = new Map();
           await internal(this.room.env, {
             action: "persist_round",
             roomId: this.state.roomId,
@@ -879,30 +944,30 @@ export default class MesaServer implements Party.Server {
             endedAt: new Date().toISOString(),
             results: effect.results,
           });
-        } catch (e) {
-          console.error(
-            `[hh] level=error area=mesa code=PARTY_PERSIST kind=${effect.kind} detail=${
-              e instanceof Error ? e.message : "error"
-            }`,
-          );
+        } else if (effect.type === "vote_persisted" && this.state) {
+          await internal(this.room.env, {
+            action: "persist_impostor_vote",
+            roomId: this.state.roomId,
+            afterRoundIndex: effect.afterRoundIndex,
+            votes: effect.votes,
+            ejectedMemberId: effect.ejectedMemberId,
+            ejectedWasImpostor: effect.ejectedWasImpostor,
+          });
+        } else if (effect.type === "match_finished" && this.state) {
+          await internal(this.room.env, {
+            action: "set_status",
+            roomId: this.state.roomId,
+            status: "finished",
+            closedAt: new Date().toISOString(),
+            hostMemberId: this.state.hostMemberId,
+          });
         }
-      } else if (effect.type === "vote_persisted" && this.state) {
-        await internal(this.room.env, {
-          action: "persist_impostor_vote",
-          roomId: this.state.roomId,
-          afterRoundIndex: effect.afterRoundIndex,
-          votes: effect.votes,
-          ejectedMemberId: effect.ejectedMemberId,
-          ejectedWasImpostor: effect.ejectedWasImpostor,
-        });
-      } else if (effect.type === "match_finished" && this.state) {
-        await internal(this.room.env, {
-          action: "set_status",
-          roomId: this.state.roomId,
-          status: "finished",
-          closedAt: new Date().toISOString(),
-          hostMemberId: this.state.hostMemberId,
-        });
+      } catch (e) {
+        console.error(
+          `[hh] level=error area=mesa code=PERSIST_EFFECT effect=${effect.type} detail=${
+            e instanceof Error ? e.message : "error"
+          }`,
+        );
       }
     }
     if (this.state) scheduleAlarm(this.room, this.state);
@@ -933,12 +998,20 @@ export default class MesaServer implements Party.Server {
       );
     }
     if (this.state.phase === "lobby" && prevPhase !== "lobby") {
-      await internal(this.room.env, {
-        action: "set_status",
-        roomId: this.state.roomId,
-        status: "lobby",
-        hostMemberId: this.state.hostMemberId,
-      });
+      try {
+        await internal(this.room.env, {
+          action: "set_status",
+          roomId: this.state.roomId,
+          status: "lobby",
+          hostMemberId: this.state.hostMemberId,
+        });
+      } catch (e) {
+        console.error(
+          `[hh] level=error area=mesa code=PERSIST_STATUS_LOBBY detail=${
+            e instanceof Error ? e.message : "error"
+          }`,
+        );
+      }
     }
 
     this.broadcastState();
