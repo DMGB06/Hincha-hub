@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = process.cwd();
-const roots = ["src/app", "src/components", "src/lib", "src/domain"];
+const roots = ["src/app", "src/components", "src/lib", "src/domain", "src/hooks"];
 const forbidden = [
   /SUPABASE_SERVICE_ROLE_KEY/,
   /service_role/,

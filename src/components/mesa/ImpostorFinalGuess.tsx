@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 type Props = {
   endsAt: number | null;
   now: number;
@@ -13,6 +15,7 @@ export function ImpostorFinalGuess({
   isImpostor,
   onGuess,
 }: Props) {
+  const [submitted, setSubmitted] = useState(false);
   const secs = endsAt ? Math.max(0, Math.ceil((endsAt - now) / 1000)) : 0;
   return (
     <div className="space-y-4">
@@ -23,9 +26,12 @@ export function ImpostorFinalGuess({
           className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
+            if (submitted) return;
             const fd = new FormData(e.currentTarget);
             const guess = String(fd.get("guess") ?? "");
-            if (guess.trim()) onGuess(guess);
+            if (!guess.trim()) return;
+            setSubmitted(true);
+            onGuess(guess);
           }}
         >
           <p className="text-sm text-[var(--hh-muted)]">
@@ -37,9 +43,14 @@ export function ImpostorFinalGuess({
             className="hh-input w-full"
             placeholder="¿Cuál era la palabra?"
             autoFocus
+            disabled={submitted}
           />
-          <button type="submit" className="hh-btn-primary w-full">
-            Adivinar
+          <button
+            type="submit"
+            className="hh-btn-primary w-full"
+            disabled={submitted}
+          >
+            {submitted ? "Enviado…" : "Adivinar"}
           </button>
         </form>
       ) : (

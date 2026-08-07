@@ -52,6 +52,10 @@ npm run kill:dev   # cerrar Next/PartyKit
 | `npm run smoke:v03` | Smoke perfil / LB |
 | `npm run smoke:realtime:v04` | Smoke Impostor anti-leak |
 | `npm run smoke:security:v05` | Smoke headers / rate limit / internal auth |
+| `npm run smoke:solo:wave2` | Smoke juegos Solo wave 2 |
+| `npm run smoke:stress:defensive:v05` | Smoke stress/defensivo Harden |
+| `npm run verify:mesa-party` | Harness de bots: juegos party de mesa (Duelo, etc.) |
+| `npm run verify:solo-games` | Verifica scoring de los 20 juegos Solo contra la DB |
 | `npm run purge:guests` | Purge guests idle (`--dry-run` soportado) |
 
 ## Deploy (resumen)
